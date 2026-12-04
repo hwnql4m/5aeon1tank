@@ -1,111 +1,117 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Trang chủ</title>
+    <meta name="description" content="Danh mục giáo trình và tài liệu học tập của dự án sinh viên HCMUE.">
+    <title>Trang chủ | Tủ sách HCMUE</title>
     <link rel="stylesheet" href="css/style.css">
+    <script src="js/catalog.js" defer></script>
+    <script src="js/site-header.js" defer></script>
 </head>
-<body class="home">
-    <div class = "head-part">
-        <div class="head-part">
-            <img class = "logo-hcmue" src="assets/images/logo.png" alt="logo">
-        </div>
-        <div class = "head-part">
-            <input type="text" class="head-searching-bar">
-            <button class="head-button">
-                <img class = "searching-icon" src="assets/images/search.png" alt="search-icon">
-            </button>
-        </div>
-        <div class="head-part">
-            <a href="pages/signup.html"><button class="head-button" >Đăng ký</button></a>
-        </div>
-        <div class="head-part">
-            <a href="pages/signin.html"><button class="head-button">Đăng nhập</button></a>
-        </div>
-    </div>
-    
-    <div class = "head-box">
-        <div class="header-box-font">
-           <a href="index.html">Trang chủ </a>
-        </div>
-        <div class="header-box-font">
-            Danh mục sách
-        </div>
-        <div class="header-box-font">
-            Thư viện
-        </div>
-        <div class="header-box-font">
-            Kích hoạt tài nguyên số
-        </div>
-        <div class="header-box-font">
-            Tin tức và Sự kiện 
-        </div>
-        <div class="header-box-font">
-            <a href="pages/cart.html">Giỏ hàng</a>
-        </div>
-    </div>
-    
-    <div class="home-page-mainbody">
-        <div class = "left-home-page-mainbody">
-            <p class="font-categories">Khoa học xã hội</p>
-            <p class="font-categories">Khoa học tự nhiên</p>
-            <p class="font-categories">Khoa học giáo dục</p>
-            <p class="font-categories">Ngôn ngữ</p>
-        </div>
-        <div class = "right-home-page-mainbody">
-            <div>
-                <div class="item-image">
-                    <img src="assets/images/book1.png" class="item-image">
+<body>
+    <div class="page-progress" aria-hidden="true"></div>
+    <header class="site-header">
+        <div class="site-top shell">
+            <a class="brand" href="index.html"><img src="assets/images/logo.png" width="4846" height="1001" alt="Trường Đại học Sư phạm TP.HCM – Trang chủ"></a>
+            <form class="site-search" role="search" aria-label="Tìm giáo trình" action="#danh-muc">
+                <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false" aria-label="Tên giáo trình" placeholder="Tìm giáo trình">
+                <button type="submit" aria-label="Tìm sách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+                <div class="search-suggestions" hidden>
+                    <ul id="search-suggestions" role="listbox" aria-label="Gợi ý giáo trình"></ul>
+                    <p role="status" hidden>Không có giáo trình phù hợp</p>
                 </div>
-                <div class="book-name">
-                    Giáo trình toán rời rạc
-                </div>
-                <div class="price">
-                    105.000đ
-                </div>
-            </div>
-            <div>
-                <div class="item-image">
-                    <img src="assets/images/book2.png" class="item-image">
-                </div>
-                <div class="book-name">
-                    Giáo trình đại số sơ cấp
-                </div>
-                <div class="price">
-                    75.000đ
-                </div>
-            </div>
-            <div>
-                <div class="item-image">
-                    <img src="assets/images/book3.png" class="item-image">
-                </div>
-                <div class="book-name">
-                    Giáo trình hình học tuyến tính
-                </div>
-                <div class="price">
-                    75.000đ
-                </div>
+            </form>
+            <div class="header-actions">
+                <a class="icon-button" href="pages/cart.html" aria-label="Giỏ hàng" title="Giỏ hàng"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/> </svg></a>
+                <details class="account-menu">
+                    <summary class="icon-button" aria-label="Tài khoản" title="Tài khoản"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="8" r="5"/> <path d="M20 21a8 8 0 0 0-16 0"/> </svg></summary>
+                    <nav class="account-dropdown" aria-label="Tài khoản">
+                        <a href="pages/signin.html">Đăng nhập</a>
+                        <a href="pages/signup.html">Đăng ký</a>
+                    </nav>
+                </details>
             </div>
         </div>
-    </div>
-
-    <div class="footer">
-        <div class="footer-logos">
-            <img class="footer-image" src="assets/images/logo-footer.png" alt="logo-hcmue">
-            <img class="footer-image" src="assets/images/fitlogo.png" alt="fitlogo">
+        <nav class="site-nav shell" aria-label="Điều hướng chính">
+            <a href="index.html" aria-current="page">Trang chủ</a>
+            <a href="#danh-muc">Danh mục sách</a>
+            <span>Thư viện</span>
+            <span>Kích hoạt tài nguyên số</span>
+            <span>Tin tức và sự kiện</span>
+        </nav>
+    </header>
+    <main>
+        <section class="hero shell" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow">Tủ sách HCMUE</p>
+                <h1 id="hero-title">Giáo trình<br>cho <span>giảng đường</span></h1>
+                <p>Khám phá giáo trình và tài liệu học tập theo từng lĩnh vực.</p>
+                <a class="btn btn-brand" href="#danh-muc">Xem danh mục sách</a>
+            </div>
+            <figure class="book-plate">
+                <div class="featured-cover"><img src="assets/images/book1.png" width="217" height="305" alt=""></div>
+                <figcaption><span>Sách nổi bật</span> Giáo trình toán rời rạc</figcaption>
+            </figure>
+        </section>
+        <section class="catalog shell" id="danh-muc" aria-labelledby="catalog-title">
+            <header class="catalog-heading">
+                <h2 id="catalog-title" tabindex="-1">Danh mục sách</h2>
+                <p id="catalog-count" role="status">3 đầu sách</p>
+            </header>
+            <ul class="categories" aria-label="Lĩnh vực">
+                <li>Khoa học xã hội</li>
+                <li>Khoa học tự nhiên</li>
+                <li>Khoa học giáo dục</li>
+                <li>Ngôn ngữ</li>
+            </ul>
+            <div class="book-grid">
+                <article class="product-card">
+                    <div class="book-cover"><img src="assets/images/book1.png" width="217" height="305" alt=""></div>
+                    <div class="book-info">
+                        <h3>Giáo trình toán rời rạc</h3>
+                        <p class="price">105.000 ₫</p>
+                    </div>
+                </article>
+                <article class="product-card">
+                    <div class="book-cover"><img src="assets/images/book2.png" width="226" height="322" alt=""></div>
+                    <div class="book-info">
+                        <h3>Giáo trình đại số sơ cấp</h3>
+                        <p class="price">75.000 ₫</p>
+                    </div>
+                </article>
+                <article class="product-card">
+                    <div class="book-cover"><img src="assets/images/book3.png" width="230" height="330" alt=""></div>
+                    <div class="book-info">
+                        <h3>Giáo trình hình học tuyến tính</h3>
+                        <p class="price">75.000 ₫</p>
+                    </div>
+                </article>
+            </div>
+            <p id="catalog-empty" hidden>Không tìm thấy giáo trình phù hợp.</p>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <div class="footer-inner shell">
+            <div>
+                <div class="footer-logos">
+                    <img class="footer-image" src="assets/images/logo-footer.png" alt="Trường Đại học Sư phạm TP.HCM">
+                    <img class="footer-image" src="assets/images/fitlogo.png" alt="Khoa Công nghệ Thông tin">
+                </div>
+                <p>Một dự án của sinh viên Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP.HCM</p>
+            </div>
+            <details>
+                <summary>Thông tin nhóm thực hiện</summary>
+                <p>Thông tin thành viên làm việc trong dự án: <br>
+                    1. Bùi Nhật Anh - MSSV: 52.01.103.003 <br>
+                    2. Nguyễn Hồng Lãm - MSSV: 52.01.103.047 <br>
+                    3. Nguyễn Trương Hoàng Thành - MSSV: 52.01.103.076 <br>
+                    4. Trương Anh Tài - MSSV: 52.01.103.074 <br>
+                    5. Hồ Đặng Long Vũ - MSSV: 52.01.103.100</p>
+                <p>Dự án này chỉ dùng để nộp bài lấy điểm giữa kỳ và cuối kỳ. Không sử dụng cho mục đích thương mại. <br>
+                    Mọi hình ảnh trong trang web này đều được lấy trên Internet.</p>
+            </details>
         </div>
-        <p>Một dự án của sinh viên Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP.HCM <br>
-                Thông tin thành viên làm việc trong dự án: <br>
-                1. Bùi Nhật Anh - MSSV: 52.01.103.003 <br>
-                2. Nguyễn Hồng Lãm - MSSV: 52.01.103.047 <br>
-                3. Nguyễn Trương Hoàng Thành - MSSV: 52.01.103.076 <br>
-                4. Trương Anh Tài - MSSV: 52.01.103.074 <br>
-                5. Hồ Đặng Long Vũ - MSSV: 52.01.103.100 <br>
-
-                Dự án này chỉ dùng để nộp bài lấy điểm giữa kỳ và cuối kỳ. Không sử dụng cho mục đích thương mại. <br>
-                Mọi hình ảnh trong trang web này đều được lấy trên Internet.
-        </p>
-    </div>
+    </footer>
 </body>
 </html>
