@@ -1,6 +1,138 @@
-:root{
-    --primary-color: rgb(18,72,116);
-    --secondary-color: rgb(207,55,61);
-    --third-color: #ffffff;
-    --fourth-color: rgb(177,172,172);
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+body {
+    background-color: snow;
+    color: #111827;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    height: 100vh;
+    font-family: "Cascadia Mono";
+}
+.auth {
+    width: 100%;
+    max-width: 400px;
+}
+.login {
+    background-color: white;
+    padding: 32px;
+    border-radius: 12px;
+}
+
+.Nhap {
+    margin-top: 20px;
+    margin-bottom: 18px;
+}
+.Nhap label {
+    
+    margin-bottom: 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #374151;
+}
+.Nhap input {
+    display: block;
+    padding: 11px;
+    padding-left: 14px;
+    padding-right: 14px;
+    border: 1px solid;
+    border-radius: 8px;
+}
+
+.btn_submit, .head-button {
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 8px;
+}
+.btn_submit {
+    width: 100%;
+    margin-top: 8px;
+}
+.head-searching-bar {
+    padding: 11px 14px;
+    border: 1px solid;
+    border-radius: 8px;
+    font-size: 16px;
+}
+.dangki {
+   margin-top: 20px;
+}
+.dangki a:hover {
+    text-decoration: underline;
+}
+.dangnhap {
+   margin-top: 20px;
+}
+.dangnhap a:hover {
+    text-decoration: underline;
+}
+/* Index */
+body.home {
+    display: block;
+    height: auto;
+    padding: 0;
+}
+.home img {
+    max-width: 100%;
+}
+.head-part {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+}
+.logo-hcmue {
+    height: 70px;
+    width: auto;
+}
+.searching-icon {
+    height: 16px;
+    width: auto;
+}
+.head-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    padding: 12px 20px;
+    margin-top: 12px;
+    background-color: #1e3a8a;
+    color: white;
+}
+.head-box a {
+    color: inherit;
+    text-decoration: none;
+}
+.home-page-mainbody {
+    display: flex;
+    gap: 24px;
+    padding: 20px;
+}
+.right-home-page-mainbody {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+}
+img.item-image {
+    height: 240px;
+    width: auto;
+}
+.footer {
+    padding: 20px;
+    background-color: #f3f4f6;
+    line-height: 1.6;
+}
+.footer-logos {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+}
+.footer-image {
+    height: 60px;
+    width: auto;
 }
