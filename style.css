@@ -1,0 +1,143 @@
+:root {
+    --primary-color: rgb(18, 72, 116);
+    --secondary-color: rgb(207, 55, 61);
+    --third-color: #ffffff;
+    --fourth-color: rgb(177, 172, 172);
+}
+
+.logo-hcmue {
+    height: 75px;
+}
+
+.head-part {
+    display: grid;
+    grid-template-columns: 5fr 3fr 1fr 1fr;
+}
+
+.head-button {
+    height: 30px;
+    width: 90px;
+}
+
+.head-searching-bar {
+    height: 24px;
+    width: 250px;
+}
+
+.searching-icon {
+    height: 20px;
+}
+
+.head-box {
+    display:grid;
+    height: 20px;
+    background-color: var(--primary-color);
+    padding: 3px;
+    border-radius: 10px;
+    border-color: var(--secondary-color);
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+}
+
+.event-image {
+    display: flex;
+    width: 50%;
+    justify-self: center;
+    align-items: center;
+}
+
+.main-body {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    text-align: center;
+    background-color: var(--fourth-color);
+}
+
+.footer {
+    background-color: var(--fourth-color);
+    padding: 10px;
+    margin: 10px;
+}
+
+.footer-image {
+    height: 40px;
+    padding-right: 20px;
+}
+
+.header-box-font{
+    text-align:center;
+    color:#ffffff;
+}
+
+.login{
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+}
+
+.home-page-mainbody{
+    display: grid;
+    grid-template-columns: 2.5fr 7.5fr;
+    gap: 16px;
+    margin: 10px;
+    padding: 10px;
+}
+
+.left-home-page-mainbody {
+    background-color: var(--secondary-color);
+    margin: 10px;
+    padding: 10px;
+}
+
+.right-home-page-mainbody {
+    display: grid;
+    grid-template-columns: 2fr 2fr 2fr 2fr 2fr;
+    background-color: var(--secondary-color);
+    margin: 10px;
+    padding: 10px;
+    border: white;
+    gap: 10px;
+}
+
+
+
+.font-categories {
+    border: white solid 2px;
+    color: white;
+}
+
+.item-image{
+    height: 300px;
+}
+
+.book-name{
+    color: white;
+}
+.price{
+    color: white;
+}
+
+.main-cart{
+    display:grid;
+    grid-template-columns: 6fr 4fr;
+    margin-left:auto;
+    margin-right:auto;
+
+}
+
+.product{
+    display:grid;
+    grid-template-columns: 1fr 1fr;
+    margin-left:auto;
+    margin-right:auto;
+}
+
+.text-product-1{
+    color: white;
+    text-aligh:left;
+}
+
+.price{
+    color:white;
+    text-align:right;
+}
