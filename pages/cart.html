@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Giỏ hàng giáo trình - Tủ sách HCMUE.">
+    <title>Giỏ hàng</title>
+    <link rel="stylesheet" href="../css/style.css">
+    <link rel="stylesheet" href="../css/cart.css">
+    <script src="../js/cart.js" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="site-top shell">
+            <a class="brand" href="../index.html">
+                <img src="../assets/images/logo.png" width="4846" height="1001" alt="Trường Đại học Sư phạm TP.HCM – Trang chủ">
+            </a>
+            <div class="header-actions">
+                <a class="icon-button active-cart" href="cart.html" aria-label="Giỏ hàng" title="Giỏ hàng">
+                    <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/>
+                        <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/>
+                        <circle cx="18" cy="20" r="2"/>
+                        <circle cx="8" cy="20" r="2"/>
+                    </svg>
+                    <span class="cart-badge" id="header-cart-badge" hidden>0</span>
+                </a>
+                <details class="account-menu">
+                    <summary class="icon-button" aria-label="Tài khoản" title="Tài khoản">
+                        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="8" r="5"/>
+                            <path d="M20 21a8 8 0 0 0-16 0"/>
+                        </svg>
+                    </summary>
+                    <nav class="account-dropdown" aria-label="Tài khoản">
+                        <a href="signin.html">Đăng nhập</a>
+                        <a href="signup.html">Đăng ký</a>
+                    </nav>
+                </details>
+            </div>
+        </div>
+        <nav class="site-nav shell" aria-label="Điều hướng chính">
+            <a href="../index.html">Trang chủ</a>
+            <a href="../index.html#danh-muc">Danh mục sách</a>
+            <span>Thư viện</span>
+            <span>Kích hoạt tài nguyên số</span>
+            <span>Tin tức và sự kiện</span>
+        </nav>
+    </header>
+
+    <main class="cart-page shell">
+        <nav class="breadcrumb" aria-label="Vị trí trang">
+            <a href="../index.html">Trang chủ</a>
+            <span>/</span>
+            <span class="current">Giỏ hàng</span>
+        </nav>
+
+        -- TRẠNG THÁI 1: GIỎ HÀNG TRỐNG -->
+        <section class="empty-cart-box" id="empty-cart-state">
+            <div class="empty-icon" aria-hidden="true">
+                <svg width="68" height="68" viewBox="0 0 24 24" fill="none" stroke="#124874" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                </svg>
+            </div>
+            <p class="empty-text">Không có sản phẩm nào trong giỏ hàng của bạn.</p>
+            <div class="empty-actions">
+                <a href="../index.html#danh-muc" class="btn-primary-blue">Tiếp tục mua sắm</a>
+                <button type="button" class="btn-outline-blue" id="btn-load-sample">Chọn nhanh 3 giáo trình mẫu</button>
+            </div>
+        </section>
+        <div id="filled-cart-state" hidden>
+            <div class="checkout-steps" id="checkout-steps">
+                <button type="button" class="step-item is-active" data-step="1">
+                    <span class="step-badge">1</span> Giỏ hàng
+                </button>
+                <span class="step-divider"></span>
+                <button type="button" class="step-item" data-step="2">
+                    <span class="step-badge">2</span> Thông tin giao hàng
+                </button>
+                <span class="step-divider"></span>
+                <button type="button" class="step-item" data-step="3">
+                    <span class="step-badge">3</span> Thanh toán
+                </button>
+            </div>
+
+            <div class="cart-workspace">
+                <div class="cart-left-col">
+                    <section class="panel-card step-panel" id="step-panel-1" data-step="1">
+                        <div class="panel-header">
+                            <h1>Giỏ hàng của bạn (<span id="cart-item-count">0</span> sản phẩm)</h1>
+                            <div class="panel-header-actions">
+                                <button type="button" class="btn-clear-all" id="btn-clear-cart">Xóa tất cả</button>
+                                <a href="../index.html#danh-muc" class="link-continue">← Tiếp tục mua sắm</a>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="cart-table">
+                                <thead>
+                                    <tr>
+                                        <th>Giáo trình</th>
+                                        <th>Đơn giá</th>
+                                        <th>Số lượng</th>
+                                        <th>Thành tiền</th>
+                                        <th aria-label="Xóa"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cart-tbody">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="step-nav-footer right">
+                            <button type="button" class="btn-step-next" data-goto="2">
+                                Tiếp tục nhập thông tin →
+                            </button>
+                        </div>
+                    </section>
+                    <section class="panel-card step-panel" id="step-panel-2" data-step="2" hidden>
+                        <div class="panel-header">
+                            <h2>2. Thông tin người nhận & Địa chỉ giao</h2>
+                        </div>
+                        <form id="shipping-form" class="shipping-form">
+                            <div class="field-grid">
+                                <div class="field-group">
+                                    <label for="fullname">Họ tên người đặt <span class="req">*</span></label>
+                                    <input type="text" id="fullname" required placeholder="Nhập họ và tên người nhận">
+                                </div>
+                                <div class="field-group">
+                                    <label for="phone">Số điện thoại <span class="req">*</span></label>
+                                    <input type="tel" id="phone" required placeholder="Nhập số điện thoại (10 chữ số)">
+                                </div>
+                            </div>
+
+                            <div class="field-group">
+                                <label for="address">Địa chỉ giao hàng <span class="req">*</span></label>
+                                <input type="text" id="address" required placeholder="Số nhà, tên đường, phường/xã, quận/huyện...">
+                            </div>
+
+                            <div class="field-group">
+                                <label>Vị trí trên bản đồ</label>
+                                <div class="map-container">
+                                    <iframe 
+                                        id="google-map-frame"
+                                        title="Bản đồ Google Maps"
+                                        src="https://maps.google.com/maps?q=Trường%20Đại%20học%20Sư%20phạm%20TP.HCM%20280%20An%20Dương%20Vương&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                                        loading="lazy">
+                                    </iframe>
+                                    <div class="map-toolbar">
+                                        <a id="link-google-maps" 
+                                           class="btn-gmap-link" 
+                                           href="https://www.google.com/maps/search/?api=1&query=280+An+Dương+Vương,+Phường+4,+Quận+5,+TP.HCM" 
+                                           target="_blank" 
+                                           rel="noopener noreferrer">
+                                            <span class="plus-badge">+</span> Chọn vị trí chính xác trên Google Maps
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="step-nav-footer between">
+                                <button type="button" class="btn-step-back" data-goto="1">← Quay lại giỏ hàng</button>
+                                <button type="button" class="btn-step-next" data-goto="3">Tiếp tục thanh toán →</button>
+                            </div>
+                        </form>
+                    </section>
+                    <section class="panel-card step-panel" id="step-panel-3" data-step="3" hidden>
+                        <div class="panel-header">
+                            <h2>3. Hình thức thanh toán</h2>
+                        </div>
+                        <div class="payment-options">
+                            <label class="radio-card">
+                                <input type="radio" name="payment_method" value="cod" checked>
+                                <div>
+                                    <strong>Thanh toán khi nhận hàng (COD)</strong>
+                                    <span>Kiểm tra giáo trình trước khi thanh toán tiền mặt cho nhân viên giao hàng.</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="payment_method" value="vietqr">
+                                <div>
+                                    <strong>Chuyển khoản ngân hàng / VietQR</strong>
+                                    <span>Quét mã QR thanh toán nhanh không mất phí giao dịch.</span>
+                                </div>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="payment_method" value="momo">
+                                <div>
+                                    <strong>Ví điện tử MoMo</strong>
+                                    <span>Thanh toán qua ứng dụng MoMo liên kết.</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <div class="step-nav-footer between">
+                            <button type="button" class="btn-step-back" data-goto="2">← Quay lại thông tin</button>
+                        </div>
+                    </section>
+
+                </div>
+                <aside class="cart-right-col">
+                    <div class="summary-card">
+                        <h2 class="summary-title">Tóm tắt đơn hàng</h2>
+
+                        <div class="voucher-box">
+                            <label for="voucher-code">Voucher giảm giá</label>
+                            <div class="voucher-input-row">
+                                <input type="text" id="voucher-code" placeholder="Nhập mã (VD: HCMUE10)">
+                                <button type="button" id="btn-apply-voucher">Áp dụng</button>
+                            </div>
+                            <p class="voucher-msg" id="voucher-msg"></p>
+                        </div>
+
+                        <div class="summary-lines">
+                            <div class="summary-line">
+                                <span>Tạm tính</span>
+                                <strong id="subtotal-display">0 ₫</strong>
+                            </div>
+                            <div class="summary-line">
+                                <span>Giảm giá voucher</span>
+                                <strong id="discount-display" class="text-green">0 ₫</strong>
+                            </div>
+                            <div class="summary-line">
+                                <span>Phí vận chuyển</span>
+                                <span>Miễn phí (Nội thành)</span>
+                            </div>
+                        </div>
+
+                        <div class="summary-total">
+                            <span>Đơn giá tổng cộng</span>
+                            <strong id="grand-total-display">0 ₫</strong>
+                        </div>
+                        <button type="button" class="btn-checkout-red" id="btn-sidebar-action">
+                            Tiến hành đặt hàng
+                        </button>
+                    </div>
+                </aside>
+            </div>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="footer-inner shell">
+            <div>
+                <div class="footer-logos">
+                    <img class="footer-image" src="../assets/images/logo-footer.png" alt="Trường Đại học Sư phạm TP.HCM">
+                    <img class="footer-image" src="../assets/images/fitlogo.png" alt="Khoa Công nghệ Thông tin">
+                </div>
+                <p>Một dự án của sinh viên Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP.HCM</p>
+            </div>
+            <details>
+                <summary>Thông tin nhóm thực hiện</summary>
+                <p>Thông tin thành viên làm việc trong dự án: <br>
+                    1. Bùi Nhật Anh - MSSV: 52.01.103.003 <br>
+                    2. Nguyễn Hồng Lãm - MSSV: 52.01.103.047 <br>
+                    3. Nguyễn Trương Hoàng Thành - MSSV: 52.01.103.076 <br>
+                    4. Trương Anh Tài - MSSV: 52.01.103.074 <br>
+                    5. Hồ Đặng Long Vũ - MSSV: 52.01.103.100</p>
+                <p>Dự án này chỉ dùng để nộp bài lấy điểm giữa kỳ và cuối kỳ. Không sử dụng cho mục đích thương mại. <br>
+                    Mọi hình ảnh trong trang web này đều được lấy trên Internet.</p>
+            </details>
+        </div>
+    </footer>
+</body>
+</html>
