@@ -12,39 +12,45 @@
 <body>
     <div class="page-progress" aria-hidden="true"></div>
     <header class="site-header">
-        <div class="site-top shell">
-            <a class="brand" href="index.html"><img src="assets/images/logo.png" width="4846" height="1001" alt="Trường Đại học Sư phạm TP.HCM – Trang chủ"></a>
-            <form class="site-search" role="search" aria-label="Tìm giáo trình" action="#danh-muc">
-                <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false" aria-label="Tên giáo trình" placeholder="Tìm giáo trình">
-                <button type="submit" aria-label="Tìm sách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-                <div class="search-suggestions" hidden>
-                    <ul id="search-suggestions" role="listbox" aria-label="Gợi ý giáo trình"></ul>
-                    <p role="status" hidden>Không có giáo trình phù hợp</p>
+        <div class="site-top-bar">
+            <div class="site-top shell">
+                <a class="brand" href="index.html"><img src="assets/images/logo.png" width="4846" height="1001" alt="Trường Đại học Sư phạm TP.HCM – Trang chủ"></a>
+                <form class="site-search" role="search" aria-label="Tìm giáo trình" action="#danh-muc">
+                    <input type="text" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="search-suggestions" aria-expanded="false" aria-label="Tên giáo trình" placeholder="Tìm giáo trình">
+                    <button type="submit" aria-label="Tìm sách"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
+                    <div class="search-suggestions" hidden>
+                        <ul id="search-suggestions" role="listbox" aria-label="Gợi ý giáo trình"></ul>
+                        <p role="status" hidden>Không có giáo trình phù hợp</p>
+                    </div>
+                </form>
+                <div class="header-actions">
+                    <a class="icon-button" href="pages/cart.html" aria-label="Giỏ hàng" title="Giỏ hàng"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/> </svg></a>
+                    <details class="account-menu">
+                        <summary class="icon-button" aria-label="Tài khoản" title="Tài khoản"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="8" r="5"/> <path d="M20 21a8 8 0 0 0-16 0"/> </svg></summary>
+                        <nav class="account-dropdown" aria-label="Tài khoản">
+                            <a href="pages/signin.html">Đăng nhập</a>
+                            <a href="pages/signup.html">Đăng ký</a>
+                        </nav>
+                    </details>
                 </div>
-            </form>
-            <div class="header-actions">
-                <a class="icon-button" href="pages/cart.html" aria-label="Giỏ hàng" title="Giỏ hàng"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <path d="m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18"/> <path d="M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25"/> <circle cx="18" cy="20" r="2"/> <circle cx="8" cy="20" r="2"/> </svg></a>
-                <details class="account-menu">
-                    <summary class="icon-button" aria-label="Tài khoản" title="Tài khoản"><svg aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="8" r="5"/> <path d="M20 21a8 8 0 0 0-16 0"/> </svg></summary>
-                    <nav class="account-dropdown" aria-label="Tài khoản">
-                        <a href="pages/signin.html">Đăng nhập</a>
-                        <a href="pages/signup.html">Đăng ký</a>
-                    </nav>
-                </details>
             </div>
-        </div>
-        <nav class="site-nav shell" aria-label="Điều hướng chính">
-            <a href="index.html" aria-current="page">Trang chủ</a>
-            <a href="#danh-muc">Danh mục sách</a>
-            <span>Thư viện</span>
-            <span>Kích hoạt tài nguyên số</span>
-            <span>Tin tức và sự kiện</span>
+        <div>
+        <nav class="site-nav" id="subNav">
+            <div class="container-nav">
+                <ul class="nav-list">
+                    <li><a href="index.html" aria-current="page">Trang chủ</a></li>
+                    <li><a href="#danh-muc">Danh mục sách</a></li>
+                    <li><a href="#flash-sale"><span>🔥 Flash sale </span></a></li>
+                    <li><span>Kích hoạt tài nguyên số</span></li>
+                    <li><span>Tin tức và sự kiện</span></li>
+                </ul>
+            </div>
         </nav>
     </header>
     <main>
         <section class="hero shell" aria-labelledby="hero-title">
             <div class="hero-copy">
-                <p class="eyebrow">Tủ sách HCMUE</p>
+                <p class="eyebrow">📚 Tủ sách HCMUE</p>
                 <h1 id="hero-title">Giáo trình<br>cho <span>giảng đường</span></h1>
                 <p>Khám phá giáo trình và tài liệu học tập theo từng lĩnh vực.</p>
                 <a class="btn btn-brand" href="#danh-muc">Xem danh mục sách</a>
@@ -53,6 +59,77 @@
                 <div class="featured-cover"><img src="assets/images/book1.png" width="217" height="305" alt=""></div>
                 <figcaption><span>Sách nổi bật</span> Giáo trình toán rời rạc</figcaption>
             </figure>
+        </section>
+        <section class="flash-sale shell" id="flash-sale" aria-labelledby="sale-title">
+            <div class="sale-banner">
+                <div class="sale-header">
+                    <div>
+                        <span class="sale-badge">ƯU ĐÃI SINH VIÊN • GIỚI HẠN</span>
+                        <h2 id="sale-title">⚡ Flash Sale Giáo Trình</h2>
+                    </div>
+                    <div class="sale-countdown" aria-label="Thời gian còn lại">
+                        <span>Kết thúc sau:</span>
+                        <div class="countdown-digits">
+                            <b id="fs-hours">03</b> :
+                            <b id="fs-minutes">45</b> :
+                            <b id="fs-seconds">59</b>
+                        </div>
+                    </div>
+                </div>
+                <div class="book-grid sale-grid">
+                    <article class="product-card sale-card">
+                        <span class="discount-tag">-35%</span>
+                        <div class="book-cover">
+                            <img src="assets/images/book1.png" width="217" height="305" alt="Giáo trình toán rời rạc">
+                        </div>
+                        <div class="book-info">
+                            <h3>Giáo trình toán rời rạc</h3>
+                            <div class="sale-prices">
+                                <span class="price-sale">68.000 ₫</span>
+                                <span class="price-old">105.000 ₫</span>
+                            </div>
+                            <div class="sale-progress">
+                                <div class="progress-track"><span style="width: 82%;"></span></div>
+                                <small>Đã bán 82/100 cuốn</small>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="product-card sale-card">
+                        <span class="discount-tag">-30%</span>
+                        <div class="book-cover">
+                            <img src="assets/images/book2.png" width="226" height="322" alt="Giáo trình đại số sơ cấp">
+                        </div>
+                        <div class="book-info">
+                            <h3>Giáo trình đại số sơ cấp</h3>
+                            <div class="sale-prices">
+                                <span class="price-sale">52.000 ₫</span>
+                                <span class="price-old">75.000 ₫</span>
+                            </div>
+                            <div class="sale-progress">
+                                <div class="progress-track"><span style="width: 68%;"></span></div>
+                                <small>Đã bán 68/100 cuốn</small>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="product-card sale-card">
+                        <span class="discount-tag">-40%</span>
+                        <div class="book-cover">
+                            <img src="assets/images/book3.png" width="230" height="330" alt="Giáo trình hình học tuyến tính">
+                        </div>
+                        <div class="book-info">
+                            <h3>Giáo trình hình học tuyến tính</h3>
+                            <div class="sale-prices">
+                                <span class="price-sale">45.000 ₫</span>
+                                <span class="price-old">75.000 ₫</span>
+                            </div>
+                            <div class="sale-progress">
+                                <div class="progress-track"><span style="width: 91%;"></span></div>
+                                <small>Sắp hết (91/100 cuốn)</small>
+                            </div>
+                        </div>
+                    </article>
+                </div>
+            </div>
         </section>
         <section class="catalog shell" id="danh-muc" aria-labelledby="catalog-title">
             <header class="catalog-heading">

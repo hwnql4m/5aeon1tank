@@ -15,6 +15,7 @@
     --sans: "Be Vietnam Pro", system-ui, sans-serif;
     --radius: 8px;
     --ease: cubic-bezier(.22, 1, .36, 1);
+    --red: #E00000;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -28,8 +29,18 @@ button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 .shell { width: min(100% - 64px, 1248px); margin-inline: auto; }
-.site-header { border-bottom: 1px solid var(--rule); }
-.site-top { display: flex; align-items: center; gap: 24px; min-height: 88px; }
+.site-header {  background-color: var(--sheet); border-bottom: 1px solid var(--rule); position: sticky; top: 0; z-index: 1000; }
+.site-top-bar {
+    position: relative;
+    z-index: 2;
+    background: var(--sheet);
+    border-bottom: 1px solid var(--rule);
+    transition: box-shadow 0.35s var(--ease);
+}
+.site-header.is-scrolled .site-top-bar{
+    box-shadow: 0 6px 20px rgba(25, 44, 61, 0.08)
+}
+.site-top { display: flex; align-items: center; gap: 24px; min-height: 80px; z-index: 2; position: relative; }
 .brand { margin-right: auto; }
 .brand img { width: 232px; }
 .header-actions { display: flex; align-items: center; gap: 8px; }
@@ -158,24 +169,213 @@ button, input { font: inherit; color: inherit; }
 .site-search button:hover, .toggle-password:hover { background: #eee8dc; }
 .site-search svg, .toggle-password svg { width: 18px; height: 18px; stroke-width: 1.5; }
 .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    pointer-events: auto;
+    will-change: transform, opacity;
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition: transform 0.42 cubic-bezier(0.22, 1, 0.), opcity 0.3 ease;
+}
+.container-nav{
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+.site-nav.hide-nav{
+    transform: translate3d(0,-105%, 0);
+    opacity: 0;
+    pointer-events: none;
+}
+.nav-list {
+  background-color: var(--red);
+  list-style: none;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom-left-radius: 10px;
+  border-bottom-right-radius: 10px;
+  box-shadow: 0 4px 12px rgba(207, 55, 61, 0.2);
+}
+
+.nav-list a,
+.nav-list span{
+  color: var(--sheet);
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.nav-list a:hover,
+.nav-list a.active[aria-current="page"],
+.nav-list span:hover{
+  color: var(--ink-hover);
+  font-weight: 700;
+}
+.nav-list a.nav-sale {
+    background-color: var(--sheet);
+    color: var(--red);
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.nav-list a.nav-sale:hover {
+    background-color: var(--ink-hover);
+    color: var(--sheet);
+}
+
+.flash-sale {
+    padding-block: 16px 56px;
+}
+
+.sale-banner {
+    background: linear-gradient(135deg, #124874 0%, #0B3152 100%);
+    border-radius: 16px;
+    padding: 32px;
+    border-top: 5px solid var(--red);
+    box-shadow: 0 12px 32px rgba(18, 72, 116, 0.14);
+}
+.sale-header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0 24px;
-    border-top: 1px solid var(--rule);
-    font-size: .875rem;
+    gap: 16px;
+    margin-bottom: 28px;
 }
-.site-nav :is(a, span) { display: grid; align-items: center; min-height: 48px; }
-.site-nav a { border-bottom: 2px solid transparent; text-decoration: none; font-weight: 500; }
-.site-nav a:hover, .site-nav a[aria-current="page"] { border-bottom-color: var(--accent); }
-.site-nav span { color: var(--muted); }
 
+.sale-badge {
+    display: inline-block;
+    background-color: var(--red);
+    color: var(--sheet);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+}
+
+.sale-header h2 {
+    color: var(--sheet);
+    font-size: clamp(1.75rem, 3.2vw, 2.5rem);
+    line-height: 1.15;
+}
+
+.sale-countdown {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background-color: var(--sheet);
+    padding: 10px 16px;
+    border-radius: 10px;
+    border: 2px solid var(--red);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-hover);
+}
+
+.countdown-digits {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--red);
+    font-weight: 700;
+}
+.countdown-digits b {
+    background-color: var(--red);
+    color: var(--sheet);
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-variant-numeric: tabular-nums;
+}
+.sale-card {
+    position: relative;
+    background-color: var(--sheet);
+    border: none;
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sale-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+}
+.discount-tag {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 1;
+    background-color: var(--red);
+    color: var(--sheet);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+.sale-prices {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 4px;
+}
+.price-sale {
+    color: var(--red);
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.price-old {
+    color: var(--muted);
+    font-size: 0.875rem;
+    text-decoration: line-through;
+    font-variant-numeric: tabular-nums;
+}
+.sale-progress {
+    margin-top: 8px;
+}
+.progress-track {
+    width: 100%;
+    height: 8px;
+    background-color: var(--sheet);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 4px;
+}
+.progress-track span {
+    display: block;
+    height: 100%;
+    background-color: var(--red);
+    border-radius: 999px;
+}
+.sale-progress small {
+    color: var(--red);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+@media (max-width: 760px) {
+    .sale-banner {
+        padding: 20px;
+    }
+
+    .sale-countdown {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
 .hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
     align-items: center;
     gap: clamp(32px, 5vw, 80px);
-    padding-block: 48px 64px;
+    padding-block: 88px 64px;
 }
 .eyebrow {
     display: flex;
