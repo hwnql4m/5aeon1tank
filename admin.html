@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Trang quản trị cửa hàng giáo trình và văn phòng phẩm Tủ sách HCMUE.">
+    <title>Quản trị | Tủ sách HCMUE</title>
+    <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/components.css">
+    <link rel="stylesheet" href="css/admin.css">
+    <script src="js/config.js" defer></script>
+    <script src="js/storage.js" defer></script>
+    <script src="js/validate.js" defer></script>
+    <script src="js/ui.js" defer></script>
+    <script src="js/auth.js" defer></script>
+    <script src="js/admin.js" defer></script>
+</head>
+<body data-page="admin">
+    <div class="admin-layout" id="admin-layout" hidden>
+        <!-- Lớp phủ tối khi mở drawer trên di động -->
+        <div class="admin-drawer-backdrop" id="admin-drawer-backdrop" hidden></div>
+
+        <!-- Thanh Sidebar bên trái -->
+        <aside class="admin-sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị">
+            <div class="admin-sidebar-head">
+                <a class="admin-brand" href="admin.html" aria-label="Quản trị Tủ sách HCMUE">
+                    <span class="brand-logo-plate">
+                        <img src="assets/images/logo.png" alt="Logo Tủ sách HCMUE">
+                    </span>
+                    <span class="admin-brand-text">
+                        <strong>Quản trị Tủ sách HCMUE</strong>
+                        <small>Sổ tay điều hành</small>
+                    </span>
+                </a>
+                <button type="button" class="icon-btn admin-drawer-close" id="btn-drawer-close" aria-label="Đóng thanh điều hướng">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Badge quản trị viên đang đăng nhập -->
+            <div class="admin-profile-badge" id="admin-profile-badge" aria-label="Tài khoản quản trị đang đăng nhập">
+                <span class="user-avatar-chip admin-avatar-chip" id="admin-avatar-chip">AD</span>
+                <div class="admin-profile-meta">
+                    <div class="admin-profile-top">
+                        <strong id="admin-display-name">Quản trị viên</strong>
+                        <span class="admin-role-pill">Admin</span>
+                    </div>
+                    <span class="admin-profile-email" id="admin-display-email">admin@shop.com</span>
+                </div>
+            </div>
+
+            <!-- 5 tab điều hướng chính -->
+            <nav class="admin-nav" aria-label="Danh mục quản trị">
+                <button type="button" class="admin-nav-btn is-active" data-admin-tab="dashboard" aria-current="page">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="3" y="3" width="7" height="9" rx="1.5"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1.5"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1.5"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1.5"/>
+                    </svg>
+                    <span class="admin-nav-label">Tổng quan</span>
+                </button>
+
+                <button type="button" class="admin-nav-btn" data-admin-tab="products">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>
+                    </svg>
+                    <span class="admin-nav-label">Sản phẩm</span>
+                    <span class="admin-nav-count" id="nav-count-products">0</span>
+                </button>
+
+                <button type="button" class="admin-nav-btn" data-admin-tab="categories">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>
+                        <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>
+                        <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>
+                    </svg>
+                    <span class="admin-nav-label">Danh mục</span>
+                    <span class="admin-nav-count" id="nav-count-categories">0</span>
+                </button>
+
+                <button type="button" class="admin-nav-btn" data-admin-tab="orders">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="8" y="2" width="8" height="4" rx="1"/>
+                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                        <path d="M9 12h6M9 16h4"/>
+                    </svg>
+                    <span class="admin-nav-label">Đơn hàng</span>
+                    <span class="admin-nav-count" id="nav-count-orders">0</span>
+                </button>
+
+                <button type="button" class="admin-nav-btn" data-admin-tab="users">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span class="admin-nav-label">Người dùng</span>
+                    <span class="admin-nav-count" id="nav-count-users">0</span>
+                </button>
+            </nav>
+
+            <!-- Tiện ích cuối Sidebar -->
+            <div class="admin-sidebar-footer">
+                <div class="admin-theme-row">
+                    <span class="admin-theme-label">Night Sketchbook</span>
+                    <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Đổi chế độ giấy sáng/tối"></button>
+                </div>
+
+                <button type="button" class="btn btn-secondary btn-sm btn-block" id="btn-reset-demo">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                        <path d="M3 3v5h5"/>
+                    </svg>
+                    Khôi phục dữ liệu mẫu
+                </button>
+
+                <div class="admin-footer-links">
+                    <a class="btn btn-sm btn-ghost admin-back-shop" href="index.html">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+                            <polyline points="9 22 9 12 15 12 15 22"/>
+                        </svg>
+                        Về cửa hàng
+                    </a>
+                    <button type="button" class="btn btn-danger btn-sm" id="btn-admin-logout">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Đăng xuất
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Khu vực nội dung chính -->
+        <div class="admin-workspace">
+            <header class="admin-topbar">
+                <div class="admin-topbar-left">
+                    <button type="button"
+                            class="icon-btn admin-hamburger"
+                            id="btn-mobile-drawer"
+                            aria-expanded="false"
+                            aria-controls="admin-sidebar"
+                            aria-label="Mở menu quản trị">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+                            <path d="M4 7h16M4 12h16M4 17h16"/>
+                        </svg>
+                    </button>
+                    <div>
+                        <p class="admin-topbar-kicker">Quản trị Tủ sách HCMUE</p>
+                        <h1 class="admin-topbar-title" id="admin-page-title">Tổng quan</h1>
+                    </div>
+                </div>
+                <div class="admin-topbar-right">
+                    <span class="admin-topbar-date" id="admin-topbar-date"></span>
+                    <button type="button" class="icon-btn theme-toggle admin-topbar-theme" data-theme-toggle aria-pressed="false" aria-label="Đổi chế độ giấy sáng/tối"></button>
+                </div>
+            </header>
+
+            <main class="admin-main" id="admin-main">
+                <div id="admin-view" aria-live="polite"></div>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,870 @@
+/* ==========================================================================
+   MINDMAP.CSS — Sân khấu Mind Map 2200×1480, cây nhánh Mobile & Bán chạy nhất
+   ========================================================================== */
+
+/* ---------- TIÊU ĐỀ KHU VỰC MIND MAP ---------- */
+.mindmap-section {
+    padding-block: 18px 32px;
+}
+
+.mindmap-section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 14px;
+}
+
+.mindmap-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+}
+
+.mindmap-section-head h1 {
+    font-size: clamp(1.6rem, 3.2vw, 2.35rem);
+}
+
+.mindmap-hint {
+    max-width: 440px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+}
+
+/* ---------- SÂN KHẤU DESKTOP (>= 768px) ---------- */
+.mindmap-viewport {
+    position: relative;
+    width: 100%;
+    height: clamp(540px, 76vh, 740px);
+    overflow: hidden;
+    border: 2.5px solid var(--border-ink);
+    border-radius: var(--radius-lg);
+    background-color: var(--bg-card);
+    background-image:
+        radial-gradient(var(--dot-color) 1.35px, transparent 1.35px),
+        radial-gradient(var(--dot-color) 0.8px, transparent 0.8px);
+    background-size: 24px 24px, 48px 48px;
+    background-position: 0 0, 12px 12px;
+    box-shadow: var(--shadow-ink);
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.mindmap-viewport.is-grabbing {
+    cursor: grabbing;
+}
+
+.mindmap-viewport:focus-visible {
+    outline: 3px solid var(--cat-4);
+    outline-offset: 3px;
+}
+
+/* Thanh nhảy nhanh & biểu ngữ nhánh đang chọn ở góc trên */
+.mindmap-topbar {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    z-index: 30;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    pointer-events: none;
+}
+
+.mindmap-quick-cats {
+    pointer-events: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px;
+    max-width: 100%;
+}
+
+.quick-cat-pill {
+    --branch-color: var(--cat-1);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 35px;
+    padding: 5px 12px;
+    border: 2px solid var(--border-ink);
+    border-radius: var(--radius-pill);
+    background: var(--bg-card);
+    color: var(--ink);
+    font-size: 0.8rem;
+    font-weight: 700;
+    box-shadow: var(--shadow-ink-sm);
+    transition: transform 180ms var(--ease-spring), background-color 150ms, box-shadow 150ms;
+}
+
+.quick-cat-pill .cat-dot {
+    background: var(--branch-color);
+}
+
+.quick-cat-pill:hover {
+    transform: translateY(-2px);
+    background: var(--bg-surface);
+}
+
+.quick-cat-pill.is-active {
+    background: var(--ink);
+    color: var(--bg-paper);
+    border-color: var(--branch-color);
+    box-shadow: 0 0 0 2px var(--branch-color), var(--shadow-ink-sm);
+}
+
+.mindmap-branch-banner {
+    --branch-color: var(--cat-1);
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 6px 4px 12px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-ink);
+    border-left: 7px solid var(--branch-color);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-ink);
+    animation: branch-banner-in 240ms var(--ease-spring);
+}
+
+@keyframes branch-banner-in {
+    from { opacity: 0; transform: translateY(-6px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.mindmap-branch-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 4px 0;
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ink);
+}
+
+.mindmap-branch-cta:hover {
+    color: var(--branch-color);
+}
+
+.mindmap-branch-clear {
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    border: 1.5px solid var(--border-ink);
+    border-radius: 50%;
+    background: var(--bg-surface);
+    font-size: 0.78rem;
+    font-weight: 800;
+}
+
+.mindmap-branch-clear:hover {
+    background: var(--bg-surface-hover);
+}
+
+/* Thế giới ảo 2200 × 1480 */
+.mindmap-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2200px;
+    height: 1480px;
+    transform-origin: 0 0;
+    will-change: transform;
+}
+
+/* Lớp đường cong Bézier SVG */
+.mindmap-svg {
+    position: absolute;
+    inset: 0;
+    width: 2200px;
+    height: 1480px;
+    pointer-events: none;
+    z-index: 1;
+    overflow: visible;
+}
+
+.mm-edge {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke-dashoffset 920ms var(--ease-ink), opacity 220ms ease, stroke-width 220ms ease;
+}
+
+.mm-edge--trunk {
+    stroke-width: 3.5;
+    opacity: 0.92;
+}
+
+.mm-edge--product {
+    stroke-width: 2;
+    stroke-dasharray: 7 6;
+    opacity: 0.8;
+}
+
+.mindmap-world.has-active-branch .mm-edge:not(.is-active) {
+    opacity: 0.22;
+}
+
+.mindmap-world.has-active-branch .mm-edge--trunk.is-active {
+    stroke-width: 4.8;
+    opacity: 1;
+}
+
+.mindmap-world.has-active-branch .mm-edge--product.is-active {
+    stroke-width: 2.8;
+    opacity: 1;
+}
+
+/* Lớp Doodles trang trí có parallax chuột */
+.mindmap-doodles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.mindmap-doodle {
+    position: absolute;
+    left: var(--dx);
+    top: var(--dy);
+    width: var(--dw, 64px);
+    opacity: 0.82;
+    transform: translate(-50%, -50%) translate3d(var(--px, 0px), var(--py, 0px), 0) rotate(var(--doodle-rot, 0deg));
+    transition: transform 150ms ease-out;
+    will-change: transform;
+    pointer-events: none;
+}
+
+[data-theme="dark"] .mindmap-doodle--ink {
+    filter: invert(0.92) sepia(0.08);
+}
+
+[data-theme="dark"] .mindmap-doodle--color {
+    filter: drop-shadow(0 0 2px rgba(246, 241, 231, 0.2));
+}
+
+/* Lớp chứa nút trung tâm, danh mục và thẻ sản phẩm */
+.mindmap-nodes {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+}
+
+/* Nút trung tâm tại (1100, 740) */
+.mindmap-center {
+    position: absolute;
+    left: 1100px;
+    top: 740px;
+    transform: translate(-50%, -50%);
+    width: 266px;
+    z-index: 12;
+}
+
+.mindmap-center-inner {
+    position: relative;
+    padding: 18px 18px 16px;
+    text-align: center;
+    background: var(--bg-card);
+    border: 3px solid var(--border-ink);
+    border-radius: 26px;
+    box-shadow: var(--shadow-ink-lg);
+    animation: gentle-float 4.8s ease-in-out infinite;
+}
+
+.mindmap-center-inner::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1.5px dashed var(--border-soft);
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+@keyframes gentle-float {
+    0%, 100% {
+        transform: translateY(0px);
+    }
+    50% {
+        transform: translateY(-7px);
+    }
+}
+
+.mindmap-center-mascot {
+    width: 82px;
+    height: 82px;
+    margin: 0 auto 6px;
+}
+
+.mindmap-center-title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    line-height: 1.15;
+    margin-bottom: 4px;
+}
+
+.mindmap-center-desc {
+    font-size: 0.79rem;
+    color: var(--ink-soft);
+    line-height: 1.4;
+    margin-bottom: 12px;
+}
+
+/* Nút danh mục nhánh */
+.mm-category-node {
+    --branch-color: var(--cat-1);
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 214px;
+    min-height: 84px;
+    padding: 11px 14px 11px 20px;
+    background: var(--bg-card);
+    color: var(--ink);
+    border: 2.5px solid var(--border-ink);
+    border-radius: 16px;
+    box-shadow: var(--shadow-ink);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    z-index: 9;
+    transition: transform 220ms var(--ease-spring), box-shadow 200ms var(--ease-ink), opacity 220ms ease;
+}
+
+.mm-category-node::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 10px;
+    background: var(--branch-color);
+    border-right: 2px solid var(--border-ink);
+    border-radius: 13px 0 0 13px;
+}
+
+.mm-category-node:hover,
+.mm-category-node:focus-visible {
+    transform: translate(-50%, -54%) scale(1.035);
+    box-shadow: var(--shadow-ink-lg);
+    z-index: 22;
+}
+
+.mm-category-node.is-active {
+    box-shadow: 0 0 0 4px var(--branch-color), var(--shadow-ink-lg);
+    z-index: 23;
+}
+
+.mm-cat-name {
+    font-family: var(--font-display);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.mm-cat-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+}
+
+.mm-cat-meta .cat-dot {
+    background: var(--branch-color);
+}
+
+/* Thẻ sản phẩm Polaroid / Sticker trên Mind Map */
+.mm-card-slot {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: 182px;
+    z-index: 7;
+    transition: opacity 220ms ease;
+}
+
+.mm-card-slot:hover,
+.mm-card-slot:focus-within {
+    z-index: 26;
+}
+
+.mm-card {
+    padding: 10px 10px 11px;
+    cursor: pointer;
+}
+
+.mm-card .washi-tape {
+    width: 56px;
+    height: 15px;
+    top: -8px;
+}
+
+.mm-card .sale-sticker {
+    top: 8px;
+    right: 8px;
+    padding: 2px 7px;
+    font-size: 0.72rem;
+}
+
+.mm-card .polaroid-media {
+    aspect-ratio: auto;
+    height: 106px;
+    padding: 7px;
+    margin-bottom: 7px;
+}
+
+.mm-card .polaroid-title {
+    font-size: 0.82rem;
+    line-height: 1.28;
+    margin-bottom: 6px;
+    min-height: 2.56em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.mm-card .polaroid-footer {
+    padding-top: 6px;
+    gap: 6px;
+    align-items: center;
+}
+
+.mm-card .price-current {
+    font-size: 0.88rem;
+}
+
+.mm-card .price-old {
+    font-size: 0.7rem;
+}
+
+.mm-card [data-add-cart] {
+    min-height: 30px;
+    padding: 3px 9px;
+    font-size: 0.75rem;
+    flex-shrink: 0;
+}
+
+/* Wiggle đàn hồi khi hover thẻ sản phẩm */
+@keyframes sticker-wiggle {
+    0% {
+        transform: rotate(var(--card-tilt)) scale(1);
+    }
+    30% {
+        transform: rotate(calc(var(--card-tilt) - 3deg)) translateY(-4px) scale(1.04);
+    }
+    62% {
+        transform: rotate(calc(var(--card-tilt) + 2.5deg)) translateY(-5px) scale(1.05);
+    }
+    100% {
+        transform: rotate(0deg) translateY(-5px) scale(1.035);
+    }
+}
+
+.mm-card:hover,
+.mm-card:focus-within {
+    animation: sticker-wiggle 380ms var(--ease-spring) forwards;
+    box-shadow: var(--shadow-ink-lg);
+}
+
+.mindmap-world.has-active-branch .mm-category-node:not(.is-active),
+.mindmap-world.has-active-branch .mm-card-slot:not(.is-active) {
+    opacity: 0.45;
+}
+
+.mindmap-world.has-active-branch .mm-card-slot.is-active .mm-card {
+    box-shadow: 0 0 0 2.5px var(--card-accent), var(--shadow-ink-lg);
+}
+
+/* HUD điều khiển góc dưới phải */
+.mindmap-hud {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 30;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px;
+    background: var(--bg-card);
+    border: 2px solid var(--border-ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-ink);
+}
+
+.hud-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 10px;
+    border: 1.5px solid var(--border-ink);
+    border-radius: var(--radius-sm);
+    background: var(--bg-surface);
+    color: var(--ink);
+    font-size: 0.95rem;
+    font-weight: 800;
+    transition: transform 150ms var(--ease-spring), background-color 140ms;
+}
+
+.hud-btn:hover:not(:disabled) {
+    background: var(--bg-surface-hover);
+    transform: translateY(-1px);
+}
+
+.hud-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.hud-btn--center {
+    background: var(--ink);
+    color: var(--bg-paper);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.hud-btn--center:hover:not(:disabled) {
+    background: var(--ink-soft);
+}
+
+.hud-zoom-readout {
+    min-width: 48px;
+    text-align: center;
+    font-size: 0.82rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- CÂY DANH MỤC MOBILE (< 768px) ---------- */
+.mindmap-mobile-tree {
+    display: none;
+}
+
+.mobile-tree-hub {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    padding: 18px 16px;
+    background: var(--bg-card);
+    border: 2.5px solid var(--border-ink);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-ink);
+}
+
+.mobile-tree-hub img {
+    width: 72px;
+    height: 72px;
+}
+
+.mobile-tree-hub h2 {
+    font-size: 1.45rem;
+}
+
+.mobile-tree-hub p {
+    font-size: 0.86rem;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+}
+
+.mobile-tree-branches {
+    position: relative;
+    padding-left: 24px;
+    display: grid;
+    gap: 14px;
+}
+
+/* Đường mực dọc bên trái nối các nhánh */
+.mobile-tree-branches::before {
+    content: "";
+    position: absolute;
+    left: 8px;
+    top: 0;
+    bottom: 20px;
+    width: 3px;
+    background: var(--border-ink);
+    border-radius: 99px;
+}
+
+.tree-branch {
+    --branch-color: var(--cat-1);
+    position: relative;
+    min-width: 0;
+    background: var(--bg-card);
+    border: 2px solid var(--border-ink);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-ink-sm);
+}
+
+/* Đường ngang nối từ trục mực dọc vào nhánh */
+.tree-branch::before {
+    content: "";
+    position: absolute;
+    left: -16px;
+    top: 23px;
+    width: 14px;
+    height: 3px;
+    background: var(--branch-color);
+}
+
+/* Nút chấm mực trên trục dọc */
+.tree-branch::after {
+    content: "";
+    position: absolute;
+    left: -21px;
+    top: 18px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--branch-color);
+    border: 2px solid var(--border-ink);
+}
+
+.tree-branch-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 1.06rem;
+    font-weight: 700;
+}
+
+.tree-branch-summary::-webkit-details-marker {
+    display: none;
+}
+
+.tree-branch-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.tree-branch-title .cat-dot {
+    background: var(--branch-color);
+}
+
+.tree-branch-count {
+    font-family: var(--font-body);
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--ink-muted);
+    white-space: nowrap;
+}
+
+.tree-branch-chevron {
+    flex-shrink: 0;
+    font-size: 0.85rem;
+    transition: transform 180ms var(--ease-ink);
+}
+
+.tree-branch[open] .tree-branch-chevron {
+    transform: rotate(180deg);
+}
+
+.tree-branch-body {
+    padding: 4px 12px 14px;
+    border-top: 1.5px dashed var(--border-soft);
+    display: grid;
+    gap: 12px;
+}
+
+.tree-branch-cards {
+    display: grid;
+    gap: 12px;
+    padding-top: 8px;
+}
+
+.mobile-polaroid {
+    --card-accent: var(--cat-1);
+    --card-tilt: 0deg;
+    position: relative;
+    display: grid;
+    grid-template-columns: 74px minmax(0, 1fr);
+    gap: 10px;
+    align-items: center;
+    padding: 12px 10px 10px;
+    background: var(--bg-paper);
+    border: 2px solid var(--border-ink);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-ink-sm);
+    transform: rotate(var(--card-tilt));
+    cursor: pointer;
+}
+
+.mobile-polaroid .washi-tape {
+    width: 48px;
+    height: 12px;
+    top: -7px;
+}
+
+.mobile-polaroid .sale-sticker {
+    top: 6px;
+    left: 6px;
+    right: auto;
+    padding: 2px 6px;
+    font-size: 0.68rem;
+    transform: rotate(-6deg);
+}
+
+.mobile-polaroid-media {
+    width: 74px;
+    height: 86px;
+    padding: 5px;
+    background: var(--bg-card);
+    border: 1.5px solid var(--border-soft);
+    border-radius: 6px;
+    display: grid;
+    place-items: center;
+}
+
+.mobile-polaroid-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.mobile-polaroid-info {
+    min-width: 0;
+    display: grid;
+    gap: 6px;
+}
+
+.mobile-polaroid-title {
+    font-family: var(--font-body);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.32;
+}
+
+.mobile-polaroid-title a {
+    text-decoration: none;
+}
+
+.mobile-polaroid-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.tree-branch-all {
+    justify-self: start;
+}
+
+/* ---------- DẢI BÁN CHẠY NHẤT ---------- */
+.bestsellers-section {
+    padding-block: 16px 56px;
+}
+
+.bestsellers-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 24px;
+}
+
+.bestsellers-head h2 {
+    font-size: clamp(1.5rem, 2.8vw, 2.05rem);
+}
+
+.bestsellers-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px 20px;
+}
+
+.bestsellers-grid .polaroid-card:nth-child(3n + 1) { --card-tilt: -1.1deg; }
+.bestsellers-grid .polaroid-card:nth-child(3n + 2) { --card-tilt: 0.8deg; }
+.bestsellers-grid .polaroid-card:nth-child(3n + 3) { --card-tilt: -0.7deg; }
+
+.bestsellers-foot {
+    display: none;
+    margin-top: 22px;
+    text-align: center;
+}
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width: 960px) {
+    .bestsellers-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 767.98px) {
+    .mindmap-section {
+        padding-block: 14px 24px;
+    }
+
+    .mindmap-hint {
+        display: none;
+    }
+
+    .mindmap-viewport {
+        display: none;
+    }
+
+    .mindmap-mobile-tree {
+        display: grid;
+        gap: 16px;
+    }
+
+    .bestsellers-head .btn {
+        display: none;
+    }
+
+    .bestsellers-foot {
+        display: block;
+    }
+}
+
+@media (max-width: 520px) {
+    .bestsellers-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+/* Tắt hoàn toàn các hiệu ứng nổi / wiggle / parallax khi giảm chuyển động */
+@media (prefers-reduced-motion: reduce) {
+    .mindmap-center-inner,
+    .mm-card,
+    .mm-card:hover,
+    .mm-card:focus-within,
+    .mindmap-doodle,
+    .mm-edge,
+    .mindmap-branch-banner {
+        animation: none !important;
+        transition: none !important;
+    }
+
+    .mindmap-doodle {
+        transform: translate(-50%, -50%) rotate(var(--doodle-rot, 0deg)) !important;
+    }
+
+    .mm-card:hover,
+    .mm-card:focus-within {
+        transform: rotate(0deg) translateY(-3px) !important;
+    }
+}

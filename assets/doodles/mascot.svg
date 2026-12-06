@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <!-- Bút chì gài sau tai -->
+  <g transform="rotate(24 92 28)">
+    <rect x="85" y="10" width="12" height="46" rx="3" fill="#F2B14B" stroke="#1E1B18" stroke-width="2.6"/>
+    <polygon points="85,56 97,56 91,68" fill="#F6E0B5" stroke="#1E1B18" stroke-width="2.4" stroke-linejoin="round"/>
+    <polygon points="89,64 93,64 91,68" fill="#1E1B18"/>
+    <rect x="85" y="8" width="12" height="7" rx="2" fill="#E85D4A" stroke="#1E1B18" stroke-width="2.4"/>
+  </g>
+  <!-- Tai cú / góc sách -->
+  <path d="M26 36 C24 21, 35 16, 45 27" fill="#E85D4A" stroke="#1E1B18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94 36 C96 21, 85 16, 75 27" fill="#1E8A7A" stroke="#1E1B18" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Thân sách mở tròn trịa -->
+  <path d="M22 42 C22 30, 38 24, 60 28 C82 24, 98 30, 98 42 L100 88 C100 97, 82 103, 60 98 C38 103, 20 97, 20 88 Z" fill="#FFFDF8" stroke="#1E1B18" stroke-width="3.2" stroke-linejoin="round"/>
+  <!-- Gáy sách giữa -->
+  <path d="M60 28 C58 52, 62 74, 60 98" stroke="#1E1B18" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="3 4"/>
+  <!-- Má hồng gouache -->
+  <ellipse cx="34" cy="64" rx="6" ry="3.8" fill="#E85D4A" opacity="0.45"/>
+  <ellipse cx="86" cy="64" rx="6" ry="3.8" fill="#E85D4A" opacity="0.45"/>
+  <!-- Mắt kính tròn tri thức -->
+  <circle cx="43" cy="54" r="9" fill="#F6F1E7" stroke="#1E1B18" stroke-width="2.6"/>
+  <circle cx="77" cy="54" r="9" fill="#F6F1E7" stroke="#1E1B18" stroke-width="2.6"/>
+  <path d="M52 54 Q60 50 68 54" stroke="#1E1B18" stroke-width="2.6" stroke-linecap="round"/>
+  <circle cx="44" cy="54" r="3.4" fill="#1E1B18"/>
+  <circle cx="76" cy="54" r="3.4" fill="#1E1B18"/>
+  <circle cx="45.5" cy="52.5" r="1.2" fill="#FFFDF8"/>
+  <circle cx="77.5" cy="52.5" r="1.2" fill="#FFFDF8"/>
+  <!-- Miệng cười nhỏ -->
+  <path d="M54 68 Q60 74 66 68" stroke="#1E1B18" stroke-width="2.6" stroke-linecap="round"/>
+  <!-- Dây đánh dấu trang -->
+  <path d="M55 98 L53 113 L59 109 L65 113 L63 98" fill="#D98A1C" stroke="#1E1B18" stroke-width="2.4" stroke-linejoin="round"/>
+  <!-- Sao nhỏ trang trí -->
+  <path d="M12 24 L14 29 L19 31 L14 33 L12 38 L10 33 L5 31 L10 29 Z" fill="#D98A1C" stroke="#1E1B18" stroke-width="1.6" stroke-linejoin="round"/>
+</svg>
