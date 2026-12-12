@@ -1,6 +1,4 @@
-/* ==========================================================================
-   CART.JS — Logic giỏ hàng, mã giảm giá (SALE10) & trang cart.html / checkout.html
-   ========================================================================== */
+// cart.js - Giỏ hàng, mã giảm giá và đặt hàng
 (function (global) {
     'use strict';
 
@@ -168,7 +166,7 @@
         };
     }
 
-    // ---------- TRANG GIỎ HÀNG (CART.HTML) ----------
+    // Trang giỏ hàng (cart.html)
     function initCartPage() {
         const root = document.getElementById('cart-app');
         if (!root) return;
@@ -180,12 +178,12 @@
             if (summary.items.length === 0) {
                 root.innerHTML = `
                     <div class="empty-sketch-box">
-                        <img src="assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
+                        <img src="${CONFIG.assetUrl('assets/doodles/book-doodle.svg')}" alt="" aria-hidden="true">
                         <h2>Giỏ hàng của bạn đang trống</h2>
-                        <p>Hãy dạo quanh bản đồ tư duy hoặc cửa hàng để chọn giáo trình và sổ tay ưng ý nhé!</p>
+                        <p>Hãy dạo quanh trang chủ hoặc cửa hàng để chọn giáo trình và sổ tay ưng ý nhé!</p>
                         <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                            <a class="btn btn-accent" href="shop.html">Khám phá cửa hàng</a>
-                            <a class="btn btn-secondary" href="index.html">Về bản đồ sách</a>
+                            <a class="btn btn-accent" href="${CONFIG.pageUrl('shop.html')}">Khám phá cửa hàng</a>
+                            <a class="btn btn-secondary" href="${CONFIG.pageUrl('index.html')}">Về trang chủ</a>
                         </div>
                     </div>
                 `;
@@ -194,9 +192,9 @@
 
             const itemsHtml = summary.items.map(item => `
                 <article class="cart-item-card" data-cart-row="${UI.escapeHtml(item.productId)}">
-                    <img class="cart-item-thumb" src="${UI.escapeHtml(item.image)}" alt="${UI.escapeHtml(item.name)}">
+                    <img class="cart-item-thumb" src="${UI.escapeHtml(CONFIG.assetUrl(item.image))}" alt="${UI.escapeHtml(item.name)}">
                     <div class="cart-item-info">
-                        <h3><a href="product.html?id=${encodeURIComponent(item.productId)}">${UI.escapeHtml(item.name)}</a></h3>
+                        <h3><a href="${CONFIG.pageUrl(`product.html?id=${encodeURIComponent(item.productId)}`)}">${UI.escapeHtml(item.name)}</a></h3>
                         <p class="cart-item-unit">${UI.formatVND(item.unitPrice)} / sản phẩm • Còn ${item.stock}</p>
                     </div>
                     <div class="qty-stepper" aria-label="Điều chỉnh số lượng ${UI.escapeHtml(item.name)}">
@@ -218,7 +216,7 @@
                             <h1>Giỏ hàng (${summary.totalQty} sản phẩm)</h1>
                             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                                 <button type="button" class="btn btn-sm btn-secondary" id="btn-clear-cart">Xóa giỏ hàng</button>
-                                <a class="btn btn-sm btn-ghost" href="shop.html">← Tiếp tục mua sắm</a>
+                                <a class="btn btn-sm btn-ghost" href="${CONFIG.pageUrl('shop.html')}">← Tiếp tục mua sắm</a>
                             </div>
                         </div>
                         <div class="cart-items-list">${itemsHtml}</div>
@@ -264,7 +262,7 @@
                             <strong id="cart-grand-total">${UI.formatVND(summary.total)}</strong>
                         </div>
 
-                        <a class="btn btn-accent btn-block" href="checkout.html" id="btn-go-checkout">Tiến hành thanh toán →</a>
+                        <a class="btn btn-accent btn-block" href="${CONFIG.pageUrl('checkout.html')}" id="btn-go-checkout">Tiến hành thanh toán →</a>
                     </aside>
                 </div>
             `;
@@ -360,12 +358,12 @@
         render();
     }
 
-    // ---------- TRANG THANH TOÁN (CHECKOUT.HTML) ----------
+    // Trang thanh toán (checkout.html)
     function initCheckoutPage() {
         const root = document.getElementById('checkout-app');
         if (!root) return;
 
-        // Yêu cầu đăng nhập trước khi thanh toán
+        // Bắt buộc đăng nhập trước khi thanh toán
         if (SketchShop.Auth && !SketchShop.Auth.requireLogin('checkout.html')) {
             return;
         }
@@ -377,10 +375,10 @@
         if (summary.items.length === 0) {
             root.innerHTML = `
                 <div class="empty-sketch-box">
-                    <img src="assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
+                    <img src="${CONFIG.assetUrl('assets/doodles/book-doodle.svg')}" alt="" aria-hidden="true">
                     <h2>Chưa có sản phẩm để thanh toán</h2>
                     <p>Giỏ hàng của bạn đang trống. Hãy chọn thêm giáo trình trước khi đặt hàng nhé.</p>
-                    <a class="btn btn-accent" href="shop.html">Tới cửa hàng</a>
+                    <a class="btn btn-accent" href="${CONFIG.pageUrl('shop.html')}">Tới cửa hàng</a>
                 </div>
             `;
             return;
@@ -486,7 +484,7 @@
                         <span>Thanh toán</span>
                         <strong>${UI.formatVND(summary.total)}</strong>
                     </div>
-                    <a class="btn btn-secondary btn-sm btn-block" href="cart.html">← Quay lại chỉnh sửa giỏ hàng</a>
+                    <a class="btn btn-secondary btn-sm btn-block" href="${CONFIG.pageUrl('cart.html')}">← Quay lại chỉnh sửa giỏ hàng</a>
                 </aside>
             </div>
         `;
@@ -555,12 +553,11 @@
                 createdAt: nowIso
             };
 
-            // Lưu đơn hàng mới
+            // Lưu đơn, trừ kho và lưu địa chỉ
             const orders = Storage.getOrders();
             orders.unshift(newOrder);
             Storage.saveOrders(orders);
 
-            // Trừ tồn kho & tăng lượt bán
             const products = Storage.getProducts();
             for (const item of newOrder.items) {
                 const target = products.find(p => p.id === item.productId);
@@ -571,7 +568,6 @@
             }
             Storage.saveProducts(products);
 
-            // Lưu địa chỉ vào hồ sơ người dùng nếu chưa có
             if (currentUser.role !== 'admin') {
                 const users = Storage.getUsers();
                 const u = users.find(x => x.id === currentUser.id);
@@ -586,7 +582,7 @@
 
             root.innerHTML = `
                 <section class="order-success-card" aria-live="polite">
-                    <img src="assets/doodles/mascot.svg" alt="" width="88" style="margin:0 auto 10px;">
+                    <img src="${CONFIG.assetUrl('assets/doodles/mascot.svg')}" alt="" width="88" style="margin:0 auto 10px;">
                     <h1>Đặt hàng thành công!</h1>
                     <p style="color:var(--ink-soft);margin-top:6px;">Cảm ơn <strong>${UI.escapeHtml(newOrder.customerName)}</strong> đã ủng hộ Tủ sách HCMUE.</p>
                     <div class="order-id-pill" id="placed-order-id">${UI.escapeHtml(orderId)}</div>
@@ -597,8 +593,8 @@
                         <p><strong>Tổng thanh toán:</strong> <strong style="color:var(--cat-1);">${UI.formatVND(newOrder.total)}</strong></p>
                     </div>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                        <a class="btn btn-accent" href="account.html#orders">Theo dõi đơn hàng</a>
-                        <a class="btn btn-secondary" href="shop.html">Tiếp tục mua sắm</a>
+                        <a class="btn btn-accent" href="${CONFIG.pageUrl('account.html#orders')}">Theo dõi đơn hàng</a>
+                        <a class="btn btn-secondary" href="${CONFIG.pageUrl('shop.html')}">Tiếp tục mua sắm</a>
                     </div>
                 </section>
             `;

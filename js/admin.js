@@ -1,7 +1,4 @@
-/* ==========================================================================
-   ADMIN.JS — Logic Trang Quản trị Tủ sách HCMUE
-   Quản lý: Tổng quan + Biểu đồ SVG 7 ngày, Sản phẩm, Danh mục, Đơn hàng, Người dùng
-   ========================================================================== */
+// admin.js - Trang quản trị: tổng quan, SP, danh mục, đơn hàng, người dùng
 (function (global) {
     'use strict';
 
@@ -13,7 +10,7 @@
 
     const TAB_META = {
         dashboard: { title: 'Tổng quan', subtitle: 'Theo dõi doanh thu, đơn hàng mới nhất và trạng thái cửa hàng.' },
-        products: { title: 'Quản lý sản phẩm', subtitle: 'Thêm mới, chỉnh sửa giá, tồn kho và cấu hình Mind Map.' },
+        products: { title: 'Quản lý sản phẩm', subtitle: 'Thêm mới, chỉnh sửa giá, tồn kho và sản phẩm nổi bật.' },
         categories: { title: 'Quản lý danh mục', subtitle: 'Thiết lập tên, màu nhấn gouache và mô tả từng nhóm học liệu.' },
         orders: { title: 'Quản lý đơn hàng', subtitle: 'Cập nhật trạng thái giao hàng đồng bộ ngay với tài khoản sinh viên.' },
         users: { title: 'Quản lý người dùng', subtitle: 'Tra cứu thông tin khách hàng, lịch sử mua và trạng thái tài khoản.' }
@@ -28,7 +25,7 @@
         userQuery: ''
     };
 
-    // ---------- TIỆN ÍCH CHUNG ----------
+    // Tiện ích chung
     function normalizeText(value) {
         return String(value || '')
             .toLowerCase()
@@ -80,7 +77,7 @@
             img.addEventListener('error', () => {
                 if (img.dataset.fallbackApplied === '1') return;
                 img.dataset.fallbackApplied = '1';
-                img.src = DEFAULT_PRODUCT_IMAGE;
+                img.src = CONFIG.assetUrl(DEFAULT_PRODUCT_IMAGE);
             });
         });
     }
@@ -139,7 +136,7 @@
         renderActiveView();
     }
 
-    // ---------- 1. DASHBOARD + BIỂU ĐỒ SVG 7 NGÀY ----------
+    // 1. Tổng quan & biểu đồ 7 ngày
     function buildLast7DaysRevenue(orders) {
         const buckets = [];
         const bucketMap = new Map();
@@ -207,7 +204,6 @@
             'var(--cat-1)'
         ];
 
-        // 4 khoảng chia ngang (5 vạch từ 0 -> niceMax)
         const gridLines = [];
         for (let i = 0; i <= 4; i++) {
             const ratio = i / 4;
@@ -461,7 +457,7 @@
         });
     }
 
-    // ---------- 2. QUẢN LÝ SẢN PHẨM ----------
+    // 2. Quản lý sản phẩm
     function renderProductsSection(view) {
         const categories = Storage.getCategories();
 
@@ -531,7 +527,7 @@
         if (filtered.length === 0) {
             host.innerHTML = `
                 <div class="empty-sketch-box">
-                    <img src="assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
+                    <img src="${CONFIG.assetUrl('assets/doodles/book-doodle.svg')}" alt="" aria-hidden="true">
                     <h2>Không có sản phẩm phù hợp</h2>
                     <p>Hãy thử từ khóa khác hoặc thêm sản phẩm mới vào Tủ sách HCMUE.</p>
                     <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-product-filter">Xóa bộ lọc</button>
@@ -554,7 +550,7 @@
                             <th>Danh mục</th>
                             <th>Giá bán</th>
                             <th>Tồn kho</th>
-                            <th>Mind Map</th>
+                            <th>Nổi bật</th>
                             <th>Thao tác</th>
                         </tr>
                     </thead>
@@ -573,7 +569,7 @@
                                 <tr data-product-row="${UI.escapeHtml(p.id)}">
                                     <td>
                                         <div class="admin-cell-product">
-                                            <img class="admin-thumb" src="${UI.escapeHtml(imgSrc)}" alt="${UI.escapeHtml(p.name)}" data-fallback-img>
+                                            <img class="admin-thumb" src="${UI.escapeHtml(CONFIG.assetUrl(imgSrc))}" alt="${UI.escapeHtml(p.name)}" data-fallback-img>
                                             <div>
                                                 <div class="admin-cell-title">${UI.escapeHtml(p.name)}</div>
                                                 <div class="admin-cell-meta">
@@ -686,7 +682,7 @@
                         <label class="field-label" for="prd-image">URL hình ảnh</label>
                         <div class="image-preview-row">
                             <div class="image-preview-frame">
-                                <img id="prd-image-preview" src="${UI.escapeHtml(initialImg)}" alt="Xem trước ảnh sản phẩm">
+                                <img id="prd-image-preview" src="${UI.escapeHtml(CONFIG.assetUrl(initialImg))}" alt="Xem trước ảnh sản phẩm">
                             </div>
                             <div class="form-group">
                                 <input class="field-input" id="prd-image" type="text" value="${UI.escapeHtml(product?.image || '')}" placeholder="assets/images/placeholders/prd-04.svg">
@@ -715,7 +711,7 @@
                     <div class="admin-checkbox-row">
                         <label class="admin-check-label">
                             <input type="checkbox" id="prd-featured" ${product?.featured ? 'checked' : ''}>
-                            <span>Hiển thị trên Mind Map (Nổi bật)</span>
+                            <span>Sản phẩm nổi bật</span>
                         </label>
                         <label class="admin-check-label">
                             <input type="checkbox" id="prd-bestseller" ${product?.bestSeller ? 'checked' : ''}>
@@ -746,12 +742,15 @@
                 box.querySelector('[data-modal-cancel]').addEventListener('click', close);
 
                 previewImg.addEventListener('error', () => {
-                    previewImg.src = DEFAULT_PRODUCT_IMAGE;
+                    if (previewImg.dataset.fallbackApplied === '1') return;
+                    previewImg.dataset.fallbackApplied = '1';
+                    previewImg.src = CONFIG.assetUrl(DEFAULT_PRODUCT_IMAGE);
                 });
 
                 imgEl.addEventListener('input', () => {
+                    delete previewImg.dataset.fallbackApplied;
                     const nextUrl = imgEl.value.trim() || DEFAULT_PRODUCT_IMAGE;
-                    previewImg.src = nextUrl;
+                    previewImg.src = CONFIG.assetUrl(nextUrl);
                 });
 
                 [nameEl, catEl, priceEl, saleEl, stockEl].forEach(el => {
@@ -898,7 +897,7 @@
         UI.toast(`Đã xóa sản phẩm "${target.name}".`, 'info');
     }
 
-    // ---------- 3. QUẢN LÝ DANH MỤC ----------
+    // 3. Quản lý danh mục
     function renderCategoriesSection(view) {
         const categories = Storage.getCategories();
         const products = Storage.getProducts();
@@ -1105,7 +1104,6 @@
 
         if (!confirmed) return;
 
-        // Ngăn xóa nếu vẫn còn sản phẩm để không làm hỏng liên kết dữ liệu
         if (linkedProducts.length > 0) {
             UI.toast(`Không thể xóa "${target.name}" vì còn ${linkedProducts.length} sản phẩm liên kết.`, 'warning', 4200);
             state.productCategory = categoryId;
@@ -1121,7 +1119,7 @@
         UI.toast(`Đã xóa danh mục "${target.name}".`, 'info');
     }
 
-    // ---------- 4. QUẢN LÝ ĐƠN HÀNG ----------
+    // 4. Quản lý đơn hàng
     function renderOrdersSection(view) {
         view.innerHTML = `
             <div class="admin-section-head">
@@ -1204,7 +1202,7 @@
         if (filtered.length === 0) {
             host.innerHTML = `
                 <div class="empty-sketch-box">
-                    <img src="assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
+                    <img src="${CONFIG.assetUrl('assets/doodles/book-doodle.svg')}" alt="" aria-hidden="true">
                     <h2>Không tìm thấy đơn hàng</h2>
                     <p>Thử đổi trạng thái lọc hoặc xóa từ khóa tìm kiếm để xem toàn bộ đơn hàng.</p>
                     <button type="button" class="btn btn-secondary btn-sm" id="btn-reset-order-filter">Xem tất cả đơn hàng</button>
@@ -1337,7 +1335,7 @@
                         <div class="order-detail-items" id="order-modal-items">
                             ${order.items.map(item => `
                                 <div class="order-detail-item">
-                                    <img src="${UI.escapeHtml(item.image || DEFAULT_PRODUCT_IMAGE)}" alt="${UI.escapeHtml(item.name)}" data-fallback-img>
+                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(item.image || DEFAULT_PRODUCT_IMAGE))}" alt="${UI.escapeHtml(item.name)}" data-fallback-img>
                                     <div>
                                         <div style="font-weight:700;">${UI.escapeHtml(item.name)}</div>
                                         <div style="font-size:0.78rem;color:var(--ink-muted);">${UI.escapeHtml(UI.formatVND(item.unitPrice))} × ${Number(item.quantity) || 1}</div>
@@ -1393,7 +1391,7 @@
         });
     }
 
-    // ---------- 5. QUẢN LÝ NGƯỜI DÙNG ----------
+    // 5. Quản lý người dùng
     function renderUsersSection(view) {
         view.innerHTML = `
             <div class="admin-section-head">
@@ -1578,7 +1576,7 @@
         }
     }
 
-    // ---------- ĐIỀU PHỐI RENDER ----------
+    // Điều phối render theo tab
     function renderActiveView() {
         const view = document.getElementById('admin-view');
         if (!view) return;
@@ -1603,7 +1601,7 @@
         }
     }
 
-    // ---------- KHỞI ĐỘNG TRANG ADMIN ----------
+    // Khởi động trang admin
     document.addEventListener('DOMContentLoaded', () => {
         if (!Auth.requireAdmin()) return;
 
@@ -1624,17 +1622,14 @@
         if (emailEl) emailEl.textContent = currentAdmin.email || CONFIG.ADMIN.email;
         if (dateEl) dateEl.textContent = `Hôm nay: ${new Date().toLocaleDateString('vi-VN')}`;
 
-        // Gắn nút đổi giao diện Night Sketchbook
         document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
             btn.addEventListener('click', () => UI.toggleTheme());
         });
 
-        // Gắn nút chuyển tab Sidebar
         document.querySelectorAll('[data-admin-tab]').forEach(btn => {
             btn.addEventListener('click', () => switchTab(btn.dataset.adminTab));
         });
 
-        // Drawer di động (<= 860px)
         document.getElementById('btn-mobile-drawer')?.addEventListener('click', openMobileDrawer);
         document.getElementById('btn-drawer-close')?.addEventListener('click', closeMobileDrawer);
         document.getElementById('admin-drawer-backdrop')?.addEventListener('click', closeMobileDrawer);
@@ -1648,7 +1643,6 @@
             }
         });
 
-        // Khôi phục dữ liệu mẫu
         document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {
             const ok = await UI.confirmModal({
                 title: 'Khôi phục dữ liệu mẫu',
@@ -1669,12 +1663,10 @@
             UI.toast('Đã khôi phục dữ liệu mẫu!', 'success');
         });
 
-        // Đăng xuất
         document.getElementById('btn-admin-logout')?.addEventListener('click', () => {
             Auth.logout('index.html');
         });
 
-        // Đồng bộ dữ liệu nếu có tab khác cập nhật localStorage
         window.addEventListener('storage', (e) => {
             const watched = [
                 CONFIG.STORAGE_KEYS.products,

@@ -1,13 +1,11 @@
-/* ==========================================================================
-   STORAGE.JS — Quản lý localStorage và dữ liệu mẫu (20 SP, 5 danh mục, đơn hàng)
-   ========================================================================== */
+// storage.js - Quản lý localStorage và dữ liệu mẫu
 (function (global) {
     'use strict';
 
     const SketchShop = global.SketchShop || (global.SketchShop = {});
     const { STORAGE_KEYS } = SketchShop.CONFIG;
 
-    // Tạo mốc thời gian ISO lùi lại N ngày (giúp biểu đồ 7 ngày có số liệu mẫu)
+    // Tạo ngày lùi N ngày cho dữ liệu mẫu
     function daysAgoIso(days, hour = 14) {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -62,7 +60,7 @@
 
     function buildSeedProducts() {
         return [
-            // === DANH MỤC 1: TOÁN – TIN HỌC ===
+            // Nhóm 1: Toán – Tin học
             {
                 id: 'prd-01',
                 name: 'Giáo trình Toán rời rạc',
@@ -71,7 +69,6 @@
                 price: 120000,
                 salePrice: 105000,
                 stock: 34,
-                // [THAY ẢNH THẬT]: Đang dùng ảnh bìa thật book1.png trong assets/images/
                 image: 'assets/images/book1.png',
                 gallery: [
                     'assets/images/book1.png',
@@ -95,7 +92,6 @@
                 price: 85000,
                 salePrice: 75000,
                 stock: 42,
-                // [THAY ẢNH THẬT]: Đang dùng ảnh bìa thật book2.png trong assets/images/
                 image: 'assets/images/book2.png',
                 gallery: [
                     'assets/images/book2.png',
@@ -119,7 +115,6 @@
                 price: 75000,
                 salePrice: null,
                 stock: 28,
-                // [THAY ẢNH THẬT]: Đang dùng ảnh bìa thật book3.png trong assets/images/
                 image: 'assets/images/book3.png',
                 gallery: [
                     'assets/images/book3.png',
@@ -143,7 +138,6 @@
                 price: 115000,
                 salePrice: 98000,
                 stock: 25,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-04.svg',
                 gallery: [
                     'assets/images/placeholders/prd-04.svg',
@@ -160,7 +154,7 @@
                 createdAt: daysAgoIso(18)
             },
 
-            // === DANH MỤC 2: KHOA HỌC TỰ NHIÊN ===
+            // Nhóm 2: Khoa học Tự nhiên
             {
                 id: 'prd-05',
                 name: 'Giáo trình Vật lý đại cương',
@@ -169,7 +163,6 @@
                 price: 110000,
                 salePrice: null,
                 stock: 30,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-05.svg',
                 gallery: [
                     'assets/images/placeholders/prd-05.svg',
@@ -193,7 +186,6 @@
                 price: 128000,
                 salePrice: 109000,
                 stock: 19,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-06.svg',
                 gallery: [
                     'assets/images/placeholders/prd-06.svg',
@@ -217,7 +209,6 @@
                 price: 96000,
                 salePrice: null,
                 stock: 27,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-07.svg',
                 gallery: [
                     'assets/images/placeholders/prd-07.svg',
@@ -241,7 +232,6 @@
                 price: 82000,
                 salePrice: 70000,
                 stock: 45,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-08.svg',
                 gallery: [
                     'assets/images/placeholders/prd-08.svg',
@@ -258,7 +248,7 @@
                 createdAt: daysAgoIso(14)
             },
 
-            // === DANH MỤC 3: XÃ HỘI & GIÁO DỤC ===
+            // Nhóm 3: Xã hội & Giáo dục
             {
                 id: 'prd-09',
                 name: 'Giáo trình Tâm lý học đại cương',
@@ -267,7 +257,6 @@
                 price: 88000,
                 salePrice: null,
                 stock: 50,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-09.svg',
                 gallery: [
                     'assets/images/placeholders/prd-09.svg',
@@ -291,7 +280,6 @@
                 price: 79000,
                 salePrice: 69000,
                 stock: 38,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-10.svg',
                 gallery: [
                     'assets/images/placeholders/prd-10.svg',
@@ -315,7 +303,6 @@
                 price: 105000,
                 salePrice: null,
                 stock: 22,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-11.svg',
                 gallery: [
                     'assets/images/placeholders/prd-11.svg',
@@ -339,7 +326,6 @@
                 price: 135000,
                 salePrice: 118000,
                 stock: 18,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-12.svg',
                 gallery: [
                     'assets/images/placeholders/prd-12.svg',
@@ -356,7 +342,7 @@
                 createdAt: daysAgoIso(11)
             },
 
-            // === DANH MỤC 4: NGOẠI NGỮ & KỸ NĂNG ===
+            // Nhóm 4: Ngoại ngữ & Kỹ năng
             {
                 id: 'prd-13',
                 name: 'Tiếng Anh học thuật B1–B2',
@@ -365,7 +351,6 @@
                 price: 145000,
                 salePrice: 129000,
                 stock: 36,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-13.svg',
                 gallery: [
                     'assets/images/placeholders/prd-13.svg',
@@ -389,7 +374,6 @@
                 price: 98000,
                 salePrice: null,
                 stock: 24,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-14.svg',
                 gallery: [
                     'assets/images/placeholders/prd-14.svg',
@@ -413,7 +397,6 @@
                 price: 68000,
                 salePrice: null,
                 stock: 40,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-15.svg',
                 gallery: [
                     'assets/images/placeholders/prd-15.svg',
@@ -437,7 +420,6 @@
                 price: 92000,
                 salePrice: null,
                 stock: 29,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh bìa thật trong assets/images/
                 image: 'assets/images/placeholders/prd-16.svg',
                 gallery: [
                     'assets/images/placeholders/prd-16.svg',
@@ -454,7 +436,7 @@
                 createdAt: daysAgoIso(7)
             },
 
-            // === DANH MỤC 5: SỔ TAY & VĂN PHÒNG PHẨM ===
+            // Nhóm 5: Sổ tay & VPP
             {
                 id: 'prd-17',
                 name: 'Sổ Sketchbook Ghi Chép A5 Giấy Kem',
@@ -463,7 +445,6 @@
                 price: 65000,
                 salePrice: 55000,
                 stock: 58,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh thật của sổ tay trong assets/images/
                 image: 'assets/images/placeholders/prd-17.svg',
                 gallery: [
                     'assets/images/placeholders/prd-17.svg',
@@ -487,7 +468,6 @@
                 price: 54000,
                 salePrice: null,
                 stock: 64,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh thật của bộ bút trong assets/images/
                 image: 'assets/images/placeholders/prd-18.svg',
                 gallery: [
                     'assets/images/placeholders/prd-18.svg',
@@ -511,7 +491,6 @@
                 price: 35000,
                 salePrice: null,
                 stock: 80,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh thật của sticker trong assets/images/
                 image: 'assets/images/placeholders/prd-19.svg',
                 gallery: [
                     'assets/images/placeholders/prd-19.svg',
@@ -535,7 +514,6 @@
                 price: 135000,
                 salePrice: 115000,
                 stock: 20,
-                // [THAY ẢNH THẬT]: Đổi đường dẫn sang ảnh thật của túi tote trong assets/images/
                 image: 'assets/images/placeholders/prd-20.svg',
                 gallery: [
                     'assets/images/placeholders/prd-20.svg',
@@ -558,10 +536,10 @@
         return [
             {
                 id: 'usr-01',
-                name: 'Nguyễn Minh Anh',
-                email: 'minhanh@hcmue.edu.vn',
+                name: 'Nguyễn Thị Thu Ngọc',
+                email: 'thungoc@hcmue.edu.vn',
                 phone: '0912345671',
-                password: 'user123',
+                password: 'user@1503',
                 address: '280 An Dương Vương, Quận 5, TP.HCM',
                 role: 'customer',
                 locked: false,
@@ -600,8 +578,8 @@
             {
                 id: 'DH-202601-101',
                 userId: 'usr-01',
-                customerName: 'Nguyễn Minh Anh',
-                customerEmail: 'minhanh@hcmue.edu.vn',
+                customerName: 'Nguyễn Thị Thu Ngọc',
+                customerEmail: 'thungoc@hcmue.edu.vn',
                 phone: '0912345671',
                 address: '280 An Dương Vương, Quận 5, TP.HCM',
                 note: 'Giao giờ hành chính tại cổng chính',
@@ -666,8 +644,8 @@
             {
                 id: 'DH-202601-104',
                 userId: 'usr-01',
-                customerName: 'Nguyễn Minh Anh',
-                customerEmail: 'minhanh@hcmue.edu.vn',
+                customerName: 'Nguyễn Thị Thu Ngọc',
+                customerEmail: 'thungoc@hcmue.edu.vn',
                 phone: '0912345671',
                 address: '280 An Dương Vương, Quận 5, TP.HCM',
                 note: '',
@@ -709,8 +687,8 @@
             {
                 id: 'DH-202601-106',
                 userId: 'usr-01',
-                customerName: 'Nguyễn Minh Anh',
-                customerEmail: 'minhanh@hcmue.edu.vn',
+                customerName: 'Nguyễn Thị Thu Ngọc',
+                customerEmail: 'thungoc@hcmue.edu.vn',
                 phone: '0912345671',
                 address: '280 An Dương Vương, Quận 5, TP.HCM',
                 note: 'Bọc sách giúp mình nhé',
@@ -758,12 +736,38 @@
             writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
             localStorage.setItem(STORAGE_KEYS.seeded, '1');
         } else {
-            if (!Array.isArray(readJson(STORAGE_KEYS.users, null))) {
+            const existingUsers = readJson(STORAGE_KEYS.users, null);
+            if (!Array.isArray(existingUsers)) {
                 writeJson(STORAGE_KEYS.users, buildSeedUsers());
+            } else {
+                let usersUpdated = false;
+                const legacyUser = !existingUsers.some(u => u.email === 'thungoc@hcmue.edu.vn')
+                    ? existingUsers.find(u => u.id === 'usr-01' && u.email === 'minhanh@hcmue.edu.vn')
+                    : existingUsers.find(u => u.id === 'usr-01' && u.email === 'thungoc@hcmue.edu.vn' && u.name === 'Nguyễn Thu Ngọc');
+                if (legacyUser) {
+                    legacyUser.name = 'Nguyễn Thị Thu Ngọc';
+                    legacyUser.email = 'thungoc@hcmue.edu.vn';
+                    legacyUser.password = 'user@1503';
+                    usersUpdated = true;
+                }
+                if (usersUpdated) writeJson(STORAGE_KEYS.users, existingUsers);
             }
-            if (!Array.isArray(readJson(STORAGE_KEYS.orders, null))) {
+
+            const existingOrders = readJson(STORAGE_KEYS.orders, null);
+            if (!Array.isArray(existingOrders)) {
                 writeJson(STORAGE_KEYS.orders, buildSeedOrders());
+            } else {
+                let ordersUpdated = false;
+                for (const o of existingOrders) {
+                    if (o.userId === 'usr-01' && (o.customerEmail === 'minhanh@hcmue.edu.vn' || o.customerName === 'Nguyễn Thu Ngọc')) {
+                        o.customerName = 'Nguyễn Thị Thu Ngọc';
+                        o.customerEmail = 'thungoc@hcmue.edu.vn';
+                        ordersUpdated = true;
+                    }
+                }
+                if (ordersUpdated) writeJson(STORAGE_KEYS.orders, existingOrders);
             }
+
             const cart = readJson(STORAGE_KEYS.cart, null);
             if (!cart || !Array.isArray(cart.items)) {
                 writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
@@ -887,7 +891,7 @@
         return `DH-${ym}-${rand}`;
     }
 
-    // Tự động khởi tạo dữ liệu mẫu ngay lần tải đầu tiên
+    // Khởi tạo dữ liệu mẫu lần đầu
     initStorage();
 
     SketchShop.Storage = {

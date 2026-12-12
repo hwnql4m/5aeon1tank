@@ -1,13 +1,11 @@
-/* ==========================================================================
-   UI.JS — Header/Footer dùng chung, Toast, Modal, Dark Mode, Tìm kiếm tiếng Việt
-   ========================================================================== */
+// ui.js - Header, Footer, thẻ SP, Toast, Modal, Dark Mode, tìm kiếm
 (function (global) {
     'use strict';
 
     const SketchShop = global.SketchShop || (global.SketchShop = {});
     const { CONFIG, Storage } = SketchShop;
 
-    // ---------- TIỆN ÍCH CHUỖI, TIỀN TỆ & NGÀY ----------
+    // Định dạng tiền & ngày
     function formatVND(amount) {
         const num = Math.round(Number(amount) || 0);
         return num.toLocaleString('vi-VN') + '₫';
@@ -42,7 +40,7 @@
             .replace(/'/g, '&#39;');
     }
 
-    // ---------- TÌM KIẾM TIẾNG VIỆT KHÔNG DẤU + DUNG SAI LỖI GÕ ----------
+    // Tìm kiếm không dấu & sửa 1 lỗi gõ
     function normalizeWords(text) {
         return String(text || '')
             .toLowerCase()
@@ -84,7 +82,7 @@
         }, 0);
     }
 
-    // ---------- TOAST NOTIFICATIONS (THAY THẾ ALERT) ----------
+    // Thông báo Toast
     function ensureToastContainer() {
         let box = document.getElementById('toast-container');
         if (!box) {
@@ -128,7 +126,7 @@
         return el;
     }
 
-    // ---------- MODAL DIALOG & XÁC NHẬN ----------
+    // Hộp thoại Modal & xác nhận
     let activeBackdrop = null;
     let lastFocusedBeforeModal = null;
 
@@ -216,7 +214,6 @@
                 }
             });
 
-            // Nếu người dùng đóng qua dấu X, ESC hoặc click ngoài -> trả về false
             const observer = new MutationObserver(() => {
                 if (!document.body.contains(backdrop) && !settled) {
                     settled = true;
@@ -228,7 +225,7 @@
         });
     }
 
-    // ---------- CHẾ ĐỘ NIGHT SKETCHBOOK ----------
+    // Chế độ tối (Dark Mode)
     function applyTheme(theme) {
         const next = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
@@ -265,7 +262,7 @@
         return CONFIG.ORDER_STATUSES.find(s => s.key === statusKey) || CONFIG.ORDER_STATUSES[0];
     }
 
-    // ---------- BADGE GIỎ HÀNG REALTIME ----------
+    // Cập nhật số lượng giỏ hàng
     function updateCartBadge(animate = false) {
         const cart = Storage.getCart();
         const products = Storage.getProducts();
@@ -286,7 +283,7 @@
         });
     }
 
-    // ---------- RENDER THẺ POLAROID DÙNG CHUNG ----------
+    // Render thẻ sản phẩm
     function renderProductCard(product, category, options = {}) {
         const effective = Storage.getEffectivePrice(product);
         const hasSale = product.salePrice && Number(product.salePrice) < Number(product.price);
@@ -303,15 +300,15 @@
             <article class="polaroid-card${extraClass}" style="--card-accent:${escapeHtml(accent)};${tilt}" data-product-id="${escapeHtml(product.id)}">
                 <span class="washi-tape" aria-hidden="true"></span>
                 ${hasSale ? `<span class="sale-sticker">-${discountPct}%</span>` : ''}
-                <a class="polaroid-media" href="product.html?id=${encodeURIComponent(product.id)}" aria-label="Xem chi tiết ${escapeHtml(product.name)}">
-                    <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
+                <a class="polaroid-media" href="${CONFIG.pageUrl(`product.html?id=${encodeURIComponent(product.id)}`)}" aria-label="Xem chi tiết ${escapeHtml(product.name)}">
+                    <img src="${escapeHtml(CONFIG.assetUrl(product.image))}" alt="${escapeHtml(product.name)}">
                 </a>
                 <span class="polaroid-cat">
                     <span class="cat-dot" aria-hidden="true"></span>
                     ${escapeHtml(catName)}
                 </span>
                 <h3 class="polaroid-title">
-                    <a href="product.html?id=${encodeURIComponent(product.id)}">${escapeHtml(product.name)}</a>
+                    <a href="${CONFIG.pageUrl(`product.html?id=${encodeURIComponent(product.id)}`)}">${escapeHtml(product.name)}</a>
                 </h3>
                 <div class="polaroid-footer">
                     <div class="polaroid-prices">
@@ -331,7 +328,7 @@
         `;
     }
 
-    // ---------- RENDER HEADER & FOOTER CHUNG ----------
+    // Render Header & Footer
     function initials(name) {
         const parts = String(name || 'U').trim().split(/\s+/);
         return parts.length > 1
@@ -344,14 +341,14 @@
         if (!user) {
             return `
                 <div class="account-guest-links">
-                    <a class="btn btn-sm btn-secondary" href="login.html">Đăng nhập</a>
-                    <a class="btn btn-sm btn-accent btn-register-text" href="register.html">Đăng ký</a>
+                    <a class="btn btn-sm btn-secondary" href="${CONFIG.pageUrl('login.html')}">Đăng nhập</a>
+                    <a class="btn btn-sm btn-accent btn-register-text" href="${CONFIG.pageUrl('register.html')}">Đăng ký</a>
                 </div>
             `;
         }
 
         const adminLink = user.role === 'admin'
-            ? `<a href="admin.html">Trang quản trị</a>`
+            ? `<a href="${CONFIG.pageUrl('admin.html')}">Trang quản trị</a>`
             : '';
 
         return `
@@ -365,8 +362,8 @@
                         <strong>${escapeHtml(user.name)}</strong>
                         <span>${escapeHtml(user.email)}</span>
                     </div>
-                    <a href="account.html">Tài khoản</a>
-                    <a href="account.html#orders">Đơn hàng</a>
+                    <a href="${CONFIG.pageUrl('account.html')}">Tài khoản</a>
+                    <a href="${CONFIG.pageUrl('account.html#orders')}">Đơn hàng</a>
                     ${adminLink}
                     <button type="button" class="logout-action" data-logout-btn>Đăng xuất</button>
                 </nav>
@@ -381,9 +378,9 @@
         host.className = 'site-header';
         host.innerHTML = `
             <div class="site-header-inner shell">
-                <a class="brand-link" href="index.html" aria-label="Tủ sách HCMUE – Trang chủ">
+                <a class="brand-link" href="${CONFIG.pageUrl('index.html')}" aria-label="Tủ sách HCMUE – Trang chủ">
                     <span class="brand-logo-plate">
-                        <img src="assets/images/logo.png" alt="Logo Trường Đại học Sư phạm TP.HCM">
+                        <img src="${CONFIG.assetUrl('assets/images/logo.png')}" alt="Logo Trường Đại học Sư phạm TP.HCM">
                     </span>
                 </a>
 
@@ -394,8 +391,8 @@
                 </button>
 
                 <nav class="header-nav" id="main-nav" aria-label="Điều hướng chính">
-                    <a href="index.html" ${activePage === 'home' ? 'aria-current="page"' : ''}>Bản đồ sách</a>
-                    <a href="shop.html" ${activePage === 'shop' ? 'aria-current="page"' : ''}>Cửa hàng</a>
+                    <a href="${CONFIG.pageUrl('index.html')}" ${activePage === 'home' ? 'aria-current="page"' : ''}>Trang chủ</a>
+                    <a href="${CONFIG.pageUrl('shop.html')}" ${activePage === 'shop' ? 'aria-current="page"' : ''}>Cửa hàng</a>
                 </nav>
 
                 <form class="header-search" role="search" aria-label="Tìm kiếm giáo trình và văn phòng phẩm">
@@ -422,7 +419,7 @@
 
                 <div class="header-actions">
                     <button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Đổi chế độ giấy sáng/tối"></button>
-                    <a class="icon-btn" href="cart.html" aria-label="Giỏ hàng" title="Giỏ hàng" ${activePage === 'cart' ? 'aria-current="page"' : ''}>
+                    <a class="icon-btn" href="${CONFIG.pageUrl('cart.html')}" aria-label="Giỏ hàng" title="Giỏ hàng" ${activePage === 'cart' ? 'aria-current="page"' : ''}>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m2.05 2.05 1.1-.03a1 1 0 0 1 1 .82l2.69 14.34a1 1 0 0 0 .99.82H18"/>
                             <path d="M4.56 5H21a1 1 0 0 1 .98 1.2l-1.03 6.23A2 2 0 0 1 18.96 14H6.25"/>
@@ -435,7 +432,6 @@
             </div>
         `;
 
-        // Gắn sự kiện menu di động
         const navBtn = host.querySelector('.mobile-menu-toggle');
         const nav = host.querySelector('#main-nav');
         if (navBtn && nav) {
@@ -445,13 +441,11 @@
             });
         }
 
-        // Gắn sự kiện đổi theme
         host.querySelectorAll('[data-theme-toggle]').forEach(btn => {
             btn.addEventListener('click', toggleTheme);
         });
         applyTheme(localStorage.getItem(CONFIG.STORAGE_KEYS.theme) || 'light');
 
-        // Đóng dropdown tài khoản khi bấm ngoài hoặc ESC
         const accountMenu = host.querySelector('.account-menu');
         if (accountMenu) {
             document.addEventListener('click', (e) => {
@@ -467,7 +461,6 @@
             });
         }
 
-        // Gắn sự kiện đăng xuất
         host.querySelectorAll('[data-logout-btn]').forEach(btn => {
             btn.addEventListener('click', () => {
                 if (SketchShop.Auth) {
@@ -476,7 +469,6 @@
             });
         });
 
-        // Gắn tìm kiếm thông minh trên Header
         wireHeaderSearch(host);
         updateCartBadge(false);
     }
@@ -548,7 +540,7 @@
                 li.append(nameSpan, priceSpan);
                 li.addEventListener('mousedown', (e) => e.preventDefault());
                 li.addEventListener('click', () => {
-                    window.location.href = `product.html?id=${encodeURIComponent(p.id)}`;
+                    window.location.href = CONFIG.pageUrl(`product.html?id=${encodeURIComponent(p.id)}`);
                 });
                 return li;
             }));
@@ -578,7 +570,7 @@
                 setActive(activeIndex <= 0 ? matches.length - 1 : activeIndex - 1);
             } else if (e.key === 'Enter' && activeIndex >= 0 && matches[activeIndex]) {
                 e.preventDefault();
-                window.location.href = `product.html?id=${encodeURIComponent(matches[activeIndex].id)}`;
+                window.location.href = CONFIG.pageUrl(`product.html?id=${encodeURIComponent(matches[activeIndex].id)}`);
             }
         });
 
@@ -590,7 +582,7 @@
             e.preventDefault();
             const q = input.value.trim();
             closePanel();
-            window.location.href = q ? `shop.html?q=${encodeURIComponent(q)}` : 'shop.html';
+            window.location.href = CONFIG.pageUrl(q ? `shop.html?q=${encodeURIComponent(q)}` : 'shop.html');
         });
     }
 
@@ -604,21 +596,21 @@
                 <div>
                     <div class="footer-logos">
                         <span class="footer-logo-plate">
-                            <img src="assets/images/logo-footer.png" alt="Trường Đại học Sư phạm TP.HCM">
-                            <img src="assets/images/fitlogo.png" alt="Khoa Công nghệ Thông tin">
+                            <img src="${CONFIG.assetUrl('assets/images/logo-footer.png')}" alt="Trường Đại học Sư phạm TP.HCM">
+                            <img src="${CONFIG.assetUrl('assets/images/fitlogo.png')}" alt="Khoa Công nghệ Thông tin">
                         </span>
                     </div>
-                    <p>Tủ sách HCMUE — Phiên bản Mind Map Sketchbook. Dự án của sinh viên Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP.HCM.</p>
+                    <p>Tủ sách HCMUE — Sổ tay học liệu &amp; giáo trình giảng đường. Dự án của sinh viên Khoa Công nghệ Thông tin, Trường Đại học Sư phạm TP.HCM.</p>
                     <nav class="footer-links" aria-label="Liên kết nhanh">
-                        <a href="index.html">Bản đồ sách</a>
-                        <a href="shop.html">Cửa hàng</a>
-                        <a href="cart.html">Giỏ hàng</a>
-                        <a href="account.html">Tài khoản</a>
-                        <a href="login.html">Đăng nhập</a>
+                        <a href="${CONFIG.pageUrl('index.html')}">Trang chủ</a>
+                        <a href="${CONFIG.pageUrl('shop.html')}">Cửa hàng</a>
+                        <a href="${CONFIG.pageUrl('cart.html')}">Giỏ hàng</a>
+                        <a href="${CONFIG.pageUrl('account.html')}">Tài khoản</a>
+                        <a href="${CONFIG.pageUrl('login.html')}">Đăng nhập</a>
                     </nav>
                 </div>
                 <details class="footer-team-details">
-                    <summary>Thông tin nhóm thực hiện &amp; ghi chú đồ án</summary>
+                    <summary>Thông tin nhóm thực hiện</summary>
                     <p>
                         Thành viên thực hiện dự án:<br>
                         1. Bùi Nhật Anh – MSSV: 52.01.103.003<br>
@@ -627,16 +619,12 @@
                         4. Trương Anh Tài – MSSV: 52.01.103.074<br>
                         5. Hồ Đặng Long Vũ – MSSV: 52.01.103.100
                     </p>
-                    <p>
-                        Sản phẩm chạy hoàn toàn bằng HTML, CSS và JavaScript thuần với dữ liệu lưu trong localStorage.
-                        Các ảnh mẫu SVG có chú thích vị trí thay ảnh thật trong <code>js/storage.js</code>.
-                    </p>
                 </details>
             </div>
         `;
     }
 
-    // Lắng nghe nút "+ Giỏ" trên thẻ Polaroid ở mọi trang & đồng bộ nhiều tab
+    // Bắt sự kiện "+ Giỏ" toàn trang
     document.addEventListener('click', (e) => {
         const btn = e.target.closest('[data-add-cart]');
         if (!btn || btn.disabled) return;
@@ -652,7 +640,7 @@
         }
     });
 
-    // Tự động render Header, Footer & khôi phục Theme trên các trang khách hàng
+    // Tự render Header/Footer khi tải trang
     document.addEventListener('DOMContentLoaded', () => {
         const page = document.body?.dataset?.page || '';
         initTheme();

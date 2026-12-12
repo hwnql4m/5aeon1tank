@@ -1,17 +1,36 @@
-/* ==========================================================================
-   CONFIG.JS — Hằng số cấu hình dùng chung (Admin, Storage Keys, Mã giảm giá)
-   ========================================================================== */
+// config.js - Cấu hình chung: admin, localStorage keys, mã giảm giá
 (function (global) {
     'use strict';
 
     const SketchShop = global.SketchShop || (global.SketchShop = {});
 
-    // Tài khoản quản trị cố định cho bản demo front-end
+    const IN_PAGES = /\/pages\/[^/]+$/i.test((global.location?.pathname || '').replace(/\\/g, '/'));
+    const ROOT_PREFIX = IN_PAGES ? '../' : '';
+
+    // Chuyển đường dẫn tài nguyên theo vị trí trang hiện tại
+    function assetUrl(relPath) {
+        const s = String(relPath || '').trim();
+        if (!s || /^(https?:|data:|blob:|\/|\.\.\/)/i.test(s)) return s;
+        return ROOT_PREFIX + s.replace(/^\.\//, '');
+    }
+
+    // Chuyển đường dẫn trang HTML (index.html ở gốc, trang con ở pages/)
+    function pageUrl(pagePath) {
+        const s = String(pagePath || 'index.html').trim();
+        if (/^(https?:|mailto:|tel:|#)/i.test(s)) return s;
+        const clean = s.replace(/^(\.\.\/|\.\/|pages\/)/i, '');
+        if (/^index\.html([?#].*)?$/i.test(clean)) {
+            return IN_PAGES ? `../${clean}` : clean;
+        }
+        return IN_PAGES ? clean : `pages/${clean}`;
+    }
+
+    // Tài khoản admin mặc định
     const ADMIN = Object.freeze({
         id: 'admin-01',
         name: 'Quản trị viên HCMUE',
-        email: 'admin@shop.com',
-        password: 'admin123',
+        email: '5aeon1tank@hcmue.edu.vn',
+        password: 'hcmue.edu.vn',
         phone: '0900000000',
         address: '280 An Dương Vương, Phường 4, Quận 5, TP.HCM',
         role: 'admin',
@@ -71,6 +90,9 @@
         BANK_INFO,
         SHIPPING_FEE: 25000,
         FREE_SHIP_THRESHOLD: 200000,
-        SHOP_PAGE_SIZE: 8
+        SHOP_PAGE_SIZE: 8,
+        IN_PAGES,
+        assetUrl,
+        pageUrl
     });
 })(window);

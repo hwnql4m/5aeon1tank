@@ -1,6 +1,4 @@
-/* ==========================================================================
-   VALIDATE.JS — Kiểm tra dữ liệu biểu mẫu và hiển thị lỗi inline từng trường
-   ========================================================================== */
+// validate.js - Kiểm tra dữ liệu form và hiện lỗi từng ô
 (function (global) {
     'use strict';
 

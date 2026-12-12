@@ -1,12 +1,9 @@
-/* ==========================================================================
-   BASE.CSS — Hệ thống biến màu, phông chữ, kết cấu giấy vẽ & reset
-   Phong cách: Mind Map Sketchbook — Tủ sách HCMUE
-   ========================================================================== */
+/* base.css - Biến màu, font chữ, theme tối và reset */
 
 @import url("https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Caveat+Brush&family=Shantell+Sans:ital,wght@0,500;0,600;0,700;0,800;1,600&display=swap");
 
 :root {
-    /* Bảng màu giấy & mực (Light Sketchbook) */
+    /* Màu sáng mặc định */
     --bg-paper: #F6F1E7;
     --bg-card: #FFFDF8;
     --bg-surface: #EDE5D6;
@@ -25,12 +22,12 @@
     --shadow-ink-lg: 6px 6px 0 #1E1B18;
     --shadow-soft: 0 8px 24px rgba(30, 27, 24, 0.08);
 
-    /* 5 màu nhấn gouache cho từng danh mục */
-    --cat-1: #E85D4A; /* Đỏ san hô — Toán – Tin học */
-    --cat-2: #1E8A7A; /* Xanh ngọc mực — Khoa học Tự nhiên */
-    --cat-3: #D98A1C; /* Vàng đất — Xã hội & Giáo dục */
-    --cat-4: #2F64B8; /* Xanh cô-ban — Ngoại ngữ & Kỹ năng */
-    --cat-5: #C44569; /* Hồng mâm xôi — Sổ tay & VPP */
+    /* Màu 5 danh mục */
+    --cat-1: #E85D4A;
+    --cat-2: #1E8A7A;
+    --cat-3: #D98A1C;
+    --cat-4: #2F64B8;
+    --cat-5: #C44569;
 
     /* Màu trạng thái */
     --success: #2A7F55;
@@ -42,12 +39,12 @@
     --info: #2F64B8;
     --info-bg: #EAF0FB;
 
-    /* Phông chữ (ưu tiên hỗ trợ tiếng Việt bản địa) */
+    /* Font chữ */
     --font-display: "Shantell Sans", "Caveat Brush", cursive, sans-serif;
     --font-brush: "Caveat Brush", "Shantell Sans", cursive, sans-serif;
     --font-body: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
 
-    /* Bo góc & chuyển động hữu cơ */
+    /* Bo góc & chuyển động */
     --radius-sm: 6px;
     --radius: 12px;
     --radius-lg: 18px;
@@ -57,7 +54,7 @@
     --ease-ink: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Chế độ tối "Night Sketchbook" */
+/* Chế độ tối */
 [data-theme="dark"] {
     --bg-paper: #191714;
     --bg-card: #24201C;
@@ -121,7 +118,7 @@ body {
     overflow-x: clip;
 }
 
-/* Lớp nhiễu hạt giấy mịn (không chặn thao tác chuột) */
+/* Nền giấy hạt mịn */
 body::before {
     content: "";
     position: fixed;
@@ -172,7 +169,7 @@ button {
     display: none !important;
 }
 
-/* Trạng thái focus rõ ràng cho khả năng truy cập bàn phím */
+/* Focus bàn phím */
 :focus-visible {
     outline: 3px solid var(--cat-1);
     outline-offset: 3px;
@@ -199,7 +196,7 @@ button {
     font-variant-numeric: tabular-nums;
 }
 
-/* Gạch chân vẽ tay dưới tiêu đề */
+/* Gạch chân tiêu đề */
 .sketch-underline {
     position: relative;
     display: inline-block;
@@ -219,7 +216,7 @@ button {
     z-index: -1;
 }
 
-/* Tôn trọng thiết lập giảm chuyển động của hệ thống */
+/* Giảm chuyển động theo hệ thống */
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;

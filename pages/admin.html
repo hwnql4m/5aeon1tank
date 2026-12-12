@@ -6,27 +6,27 @@
     <meta name="description" content="Trang quản trị cửa hàng giáo trình và văn phòng phẩm Tủ sách HCMUE.">
     <title>Quản trị | Tủ sách HCMUE</title>
     <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/admin.css">
-    <script src="js/config.js" defer></script>
-    <script src="js/storage.js" defer></script>
-    <script src="js/validate.js" defer></script>
-    <script src="js/ui.js" defer></script>
-    <script src="js/auth.js" defer></script>
-    <script src="js/admin.js" defer></script>
+    <link rel="stylesheet" href="../css/base.css">
+    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/admin.css">
+    <script src="../js/config.js" defer></script>
+    <script src="../js/storage.js" defer></script>
+    <script src="../js/validate.js" defer></script>
+    <script src="../js/ui.js" defer></script>
+    <script src="../js/auth.js" defer></script>
+    <script src="../js/admin.js" defer></script>
 </head>
 <body data-page="admin">
     <div class="admin-layout" id="admin-layout" hidden>
-        <!-- Lớp phủ tối khi mở drawer trên di động -->
+        <!-- Nền mờ menu mobile -->
         <div class="admin-drawer-backdrop" id="admin-drawer-backdrop" hidden></div>
 
-        <!-- Thanh Sidebar bên trái -->
+        <!-- Sidebar điều hướng -->
         <aside class="admin-sidebar" id="admin-sidebar" aria-label="Điều hướng quản trị">
             <div class="admin-sidebar-head">
                 <a class="admin-brand" href="admin.html" aria-label="Quản trị Tủ sách HCMUE">
                     <span class="brand-logo-plate">
-                        <img src="assets/images/logo.png" alt="Logo Tủ sách HCMUE">
+                        <img src="../assets/images/logo.png" alt="Logo Tủ sách HCMUE">
                     </span>
                     <span class="admin-brand-text">
                         <strong>Quản trị Tủ sách HCMUE</strong>
@@ -40,7 +40,7 @@
                 </button>
             </div>
 
-            <!-- Badge quản trị viên đang đăng nhập -->
+            <!-- Thông tin tài khoản admin -->
             <div class="admin-profile-badge" id="admin-profile-badge" aria-label="Tài khoản quản trị đang đăng nhập">
                 <span class="user-avatar-chip admin-avatar-chip" id="admin-avatar-chip">AD</span>
                 <div class="admin-profile-meta">
@@ -48,11 +48,11 @@
                         <strong id="admin-display-name">Quản trị viên</strong>
                         <span class="admin-role-pill">Admin</span>
                     </div>
-                    <span class="admin-profile-email" id="admin-display-email">admin@shop.com</span>
+                    <span class="admin-profile-email" id="admin-display-email">5aeon1tank@hcmue.edu.vn</span>
                 </div>
             </div>
 
-            <!-- 5 tab điều hướng chính -->
+            <!-- 5 tab quản trị -->
             <nav class="admin-nav" aria-label="Danh mục quản trị">
                 <button type="button" class="admin-nav-btn is-active" data-admin-tab="dashboard" aria-current="page">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -104,7 +104,7 @@
                 </button>
             </nav>
 
-            <!-- Tiện ích cuối Sidebar -->
+            <!-- Đổi theme, khôi phục mẫu, đăng xuất -->
             <div class="admin-sidebar-footer">
                 <div class="admin-theme-row">
                     <span class="admin-theme-label">Night Sketchbook</span>
@@ -120,7 +120,7 @@
                 </button>
 
                 <div class="admin-footer-links">
-                    <a class="btn btn-sm btn-ghost admin-back-shop" href="index.html">
+                    <a class="btn btn-sm btn-ghost admin-back-shop" href="../index.html">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
                             <polyline points="9 22 9 12 15 12 15 22"/>
@@ -139,7 +139,7 @@
             </div>
         </aside>
 
-        <!-- Khu vực nội dung chính -->
+        <!-- Nội dung chính theo tab -->
         <div class="admin-workspace">
             <header class="admin-topbar">
                 <div class="admin-topbar-left">

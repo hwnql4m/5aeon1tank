@@ -1,9 +1,6 @@
-/* ==========================================================================
-   COMPONENTS.CSS — Header, Footer, Thẻ Polaroid, Nút, Form, Toast, Modal,
-   Cửa hàng, Chi tiết sản phẩm, Giỏ hàng, Thanh toán, Đăng nhập & Tài khoản
-   ========================================================================== */
+/* components.css - Header, Footer, thẻ SP và bố cục các trang */
 
-/* ---------- HEADER CHUNG ---------- */
+/* Header */
 .site-header {
     position: sticky;
     top: 0;
@@ -56,7 +53,7 @@
     font-weight: 700;
 }
 
-/* Điều hướng chính */
+/* Menu điều hướng */
 .header-nav {
     display: flex;
     align-items: center;
@@ -89,7 +86,7 @@
     box-shadow: var(--shadow-ink-sm);
 }
 
-/* Ô tìm kiếm trên Header */
+/* Thanh tìm kiếm */
 .header-search {
     position: relative;
     flex: 1 1 240px;
@@ -186,7 +183,7 @@
     text-align: center;
 }
 
-/* Cụm nút thao tác góc phải */
+/* Nút thao tác & giỏ hàng */
 .header-actions {
     display: flex;
     align-items: center;
@@ -250,12 +247,12 @@
     100% { transform: scale(1); }
 }
 
-/* Nút chuyển Night Sketchbook */
+/* Đổi theme */
 .theme-toggle {
     gap: 4px;
 }
 
-/* Tài khoản trên Header */
+/* Tài khoản */
 .account-guest-links {
     display: flex;
     align-items: center;
@@ -372,7 +369,7 @@
     display: none;
 }
 
-/* ---------- NÚT BẤM SKETCHBOOK ---------- */
+/* Nút bấm */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -461,7 +458,7 @@
     width: 100%;
 }
 
-/* ---------- THẺ SẢN PHẨM POLAROID / STICKER ---------- */
+/* Thẻ sản phẩm Polaroid */
 .polaroid-card {
     --card-accent: var(--cat-1);
     --card-tilt: 0deg;
@@ -483,7 +480,7 @@
     z-index: 5;
 }
 
-/* Băng dính Washi trang trí trên đỉnh thẻ */
+/* Băng dính trang trí */
 .washi-tape {
     position: absolute;
     top: -10px;
@@ -613,7 +610,7 @@
     color: var(--danger);
 }
 
-/* ---------- BREADCRUMB ---------- */
+/* Breadcrumb */
 .breadcrumb {
     display: flex;
     align-items: center;
@@ -640,7 +637,7 @@
     font-weight: 700;
 }
 
-/* ---------- BIỂU MẪU & VALIDATE INLINE ---------- */
+/* Form & lỗi nhập liệu */
 .form-group {
     display: flex;
     flex-direction: column;
@@ -734,7 +731,7 @@
     display: none;
 }
 
-/* ---------- TOAST NOTIFICATIONS ---------- */
+/* Thông báo Toast */
 .toast-container {
     position: fixed;
     right: 16px;
@@ -792,7 +789,7 @@
     to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
-/* ---------- MODAL DIALOG ---------- */
+/* Hộp thoại Modal */
 .modal-backdrop {
     position: fixed;
     inset: 0;
@@ -866,7 +863,7 @@
     background: var(--bg-paper);
 }
 
-/* ---------- BADGE TRẠNG THÁI ĐƠN HÀNG ---------- */
+/* Nhãn trạng thái đơn hàng */
 .status-badge {
     display: inline-flex;
     align-items: center;
@@ -886,7 +883,7 @@
 .status--delivered { background: var(--success-bg); color: var(--success); }
 .status--cancelled { background: var(--danger-bg); color: var(--danger); }
 
-/* ---------- TRANG CỬA HÀNG (SHOP.HTML) ---------- */
+/* Trang cửa hàng (shop.html) */
 .page-section {
     padding-bottom: 56px;
 }
@@ -1038,7 +1035,7 @@
     box-shadow: none;
 }
 
-/* ---------- CHI TIẾT SẢN PHẨM (PRODUCT.HTML) ---------- */
+/* Chi tiết sản phẩm (product.html) */
 .product-detail-layout {
     display: grid;
     grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
@@ -1227,7 +1224,7 @@
     margin-bottom: 22px;
 }
 
-/* ---------- GIỎ HÀNG & THANH TOÁN ---------- */
+/* Giỏ hàng & thanh toán */
 .cart-layout,
 .checkout-layout {
     display: grid;
@@ -1437,7 +1434,7 @@
     font-weight: 800;
 }
 
-/* ---------- ĐĂNG NHẬP & ĐĂNG KÝ ---------- */
+/* Đăng nhập & đăng ký */
 .auth-layout {
     display: grid;
     grid-template-columns: minmax(0, 420px) minmax(0, 520px);
@@ -1508,7 +1505,7 @@
     color: var(--cat-1);
 }
 
-/* ---------- TÀI KHOẢN NGƯỜI DÙNG (ACCOUNT.HTML) ---------- */
+/* Tài khoản (account.html) */
 .account-layout {
     display: grid;
     grid-template-columns: 280px minmax(0, 1fr);
@@ -1612,7 +1609,7 @@
     font-weight: 700;
 }
 
-/* ---------- FOOTER ---------- */
+/* Footer */
 .site-footer {
     margin-top: auto;
     border-top: 2px solid var(--border-ink);
@@ -1692,7 +1689,7 @@
     margin-top: 8px;
 }
 
-/* ---------- RESPONSIVE (1440px / 768px / 375px) ---------- */
+/* Responsive */
 @media (max-width: 1080px) {
     .shop-grid {
         grid-template-columns: repeat(3, minmax(0, 1fr));

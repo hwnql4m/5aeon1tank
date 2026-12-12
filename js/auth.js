@@ -1,6 +1,4 @@
-/* ==========================================================================
-   AUTH.JS — Đăng ký, Đăng nhập (User & Admin), Guard bảo vệ & Hồ sơ tài khoản
-   ========================================================================== */
+// auth.js - Đăng ký, đăng nhập, bảo vệ trang và hồ sơ tài khoản
 (function (global) {
     'use strict';
 
@@ -13,12 +11,12 @@
         const params = new URLSearchParams(window.location.search);
         const raw = params.get('redirect');
         if (!raw) return fallback;
-        // Chỉ cho phép đường dẫn tương đối tới trang .html nội bộ
+        // Chặn redirect ra trang ngoài
         if (/^(https?:|\/\/|javascript:|data:)/i.test(raw) || raw.includes('\\')) {
             return fallback;
         }
-        if (/^[a-zA-Z0-9_-]+\.html([?#].*)?$/.test(raw)) {
-            return raw;
+        if (/^(?:pages\/)?[a-zA-Z0-9_-]+\.html([?#].*)?$/.test(raw)) {
+            return raw.replace(/^pages\//i, '');
         }
         return fallback;
     }
@@ -99,7 +97,7 @@
             return { ok: false, errors };
         }
 
-        // Kiểm tra tài khoản quản trị cố định trong config.js
+        // Kiểm tra tài khoản admin
         if (normEmail === CONFIG.ADMIN.email.toLowerCase()) {
             if (String(password) !== CONFIG.ADMIN.password) {
                 return { ok: false, errors: { password: 'Mật khẩu quản trị không đúng.' } };
@@ -131,20 +129,20 @@
     function logout(redirectTo = 'index.html') {
         Storage.clearCurrentUser();
         if (UI) UI.toast('Bạn đã đăng xuất.', 'info', 2200);
-        window.location.href = redirectTo;
+        window.location.href = CONFIG.pageUrl(redirectTo);
     }
 
     function requireLogin(currentRelativeUrl) {
         const current = Storage.getCurrentUser();
         if (!current) {
-            window.location.replace(`login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`);
+            window.location.replace(CONFIG.pageUrl(`login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`));
             return false;
         }
         if (current.role !== 'admin') {
             const dbUser = Storage.getUserById(current.id);
             if (!dbUser || dbUser.locked) {
                 Storage.clearCurrentUser();
-                window.location.replace(`login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`);
+                window.location.replace(CONFIG.pageUrl(`login.html?redirect=${encodeURIComponent(currentRelativeUrl)}`));
                 return false;
             }
         }
@@ -154,7 +152,7 @@
     function requireAdmin() {
         const current = Storage.getCurrentUser();
         if (!current || current.role !== 'admin') {
-            window.location.replace('login.html?redirect=admin.html');
+            window.location.replace(CONFIG.pageUrl('login.html?redirect=admin.html'));
             return false;
         }
         return true;
@@ -222,7 +220,7 @@
         return { ok: true };
     }
 
-    // ---------- TIỆN ÍCH ẨN/HIỆN MẬT KHẨU ----------
+    // Ẩn/hiện mật khẩu
     function wirePasswordToggles() {
         document.querySelectorAll('.toggle-password').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -236,7 +234,7 @@
         });
     }
 
-    // ---------- TRANG ĐĂNG NHẬP (LOGIN.HTML) ----------
+    // Trang đăng nhập
     function initLoginPage() {
         const form = document.getElementById('login-form');
         if (!form) return;
@@ -246,13 +244,12 @@
         const redirectTarget = getSafeRedirect('index.html');
         const switchLink = document.getElementById('link-to-register');
         if (switchLink && redirectTarget !== 'index.html') {
-            switchLink.href = `register.html?redirect=${encodeURIComponent(redirectTarget)}`;
+            switchLink.href = CONFIG.pageUrl(`register.html?redirect=${encodeURIComponent(redirectTarget)}`);
         }
 
-        // Nếu đã đăng nhập sẵn thì chuyển thẳng tới trang phù hợp
         const existing = Storage.getCurrentUser();
         if (existing) {
-            window.location.replace(existing.role === 'admin' ? 'admin.html' : redirectTarget);
+            window.location.replace(CONFIG.pageUrl(existing.role === 'admin' ? 'admin.html' : redirectTarget));
             return;
         }
 
@@ -282,15 +279,11 @@
             }
 
             UI.toast(`Chào mừng ${res.user.name}!`, 'success', 1800);
-            if (res.isAdmin) {
-                window.location.href = 'admin.html';
-            } else {
-                window.location.href = redirectTarget;
-            }
+            window.location.href = CONFIG.pageUrl(res.isAdmin ? 'admin.html' : redirectTarget);
         });
     }
 
-    // ---------- TRANG ĐĂNG KÝ (REGISTER.HTML) ----------
+    // Trang đăng ký
     function initRegisterPage() {
         const form = document.getElementById('register-form');
         if (!form) return;
@@ -300,7 +293,7 @@
         const redirectTarget = getSafeRedirect('index.html');
         const switchLink = document.getElementById('link-to-login');
         if (switchLink && redirectTarget !== 'index.html') {
-            switchLink.href = `login.html?redirect=${encodeURIComponent(redirectTarget)}`;
+            switchLink.href = CONFIG.pageUrl(`login.html?redirect=${encodeURIComponent(redirectTarget)}`);
         }
 
         const fields = {
@@ -336,11 +329,11 @@
             }
 
             UI.toast('Đăng ký thành công! Đã tự động đăng nhập.', 'success', 2000);
-            window.location.href = redirectTarget;
+            window.location.href = CONFIG.pageUrl(redirectTarget);
         });
     }
 
-    // ---------- TRANG TÀI KHOẢN (ACCOUNT.HTML) ----------
+    // Trang tài khoản
     function initAccountPage() {
         const root = document.getElementById('account-app');
         if (!root) return;
@@ -373,7 +366,7 @@
                             <button type="button" class="account-tab-btn ${activeTab === 'orders' ? 'is-active' : ''}" role="tab" aria-selected="${activeTab === 'orders'}" data-tab="orders">Lịch sử đơn hàng (${orders.length})</button>
                         </div>
 
-                        ${freshSession.role === 'admin' ? `<a class="btn btn-primary btn-sm" href="admin.html">Vào trang Quản trị</a>` : ''}
+                        ${freshSession.role === 'admin' ? `<a class="btn btn-primary btn-sm" href="${CONFIG.pageUrl('admin.html')}">Vào trang Quản trị</a>` : ''}
                         <button type="button" class="btn btn-danger btn-sm" id="account-logout-btn">Đăng xuất</button>
                     </aside>
 
@@ -450,7 +443,7 @@
                             ${orders.length === 0 ? `
                                 <div class="empty-sketch-box">
                                     <p>Bạn chưa đặt đơn hàng nào.</p>
-                                    <a class="btn btn-accent" href="shop.html">Khám phá cửa hàng</a>
+                                    <a class="btn btn-accent" href="${CONFIG.pageUrl('shop.html')}">Khám phá cửa hàng</a>
                                 </div>
                             ` : `
                                 <div style="display:grid;gap:14px;" id="account-orders-list">

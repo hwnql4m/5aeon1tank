@@ -1,9 +1,6 @@
-/* ==========================================================================
-   ADMIN.CSS — Giao diện Quản trị Tủ sách HCMUE (Mind Map Sketchbook)
-   Hỗ trợ Light & Night Sketchbook, responsive 1440px / 768px / 375px
-   ========================================================================== */
+/* admin.css - Giao diện trang quản trị */
 
-/* ---------- KHUNG BỐ CỤC CHÍNH (SIDEBAR + WORKSPACE) ---------- */
+/* Bố cục Sidebar + Nội dung */
 .admin-layout {
     flex: 1 0 auto;
     display: grid;
@@ -75,7 +72,7 @@
     flex-shrink: 0;
 }
 
-/* Badge quản trị viên */
+/* Thông tin admin */
 .admin-profile-badge {
     display: flex;
     align-items: center;
@@ -134,7 +131,7 @@
     text-overflow: ellipsis;
 }
 
-/* Điều hướng 5 tab */
+/* Menu 5 tab */
 .admin-nav {
     display: grid;
     gap: 6px;
@@ -202,7 +199,7 @@
     color: #1E1B18;
 }
 
-/* Tiện ích cuối Sidebar */
+/* Chân Sidebar */
 .admin-sidebar-footer {
     margin-top: auto;
     padding-top: 14px;
@@ -239,7 +236,7 @@
     box-shadow: var(--shadow-ink-sm);
 }
 
-/* ---------- WORKSPACE & TOPBAR ---------- */
+/* Topbar & Workspace */
 .admin-workspace {
     display: flex;
     flex-direction: column;
@@ -326,7 +323,7 @@
     min-width: 0;
 }
 
-/* ---------- DASHBOARD: 4 THẺ KPI STICKY NOTE ---------- */
+/* Thẻ KPI tổng quan */
 .kpi-sticky-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -426,7 +423,7 @@
     color: var(--ink-muted);
 }
 
-/* ---------- BIỂU ĐỒ SVG DOANH THU 7 NGÀY ---------- */
+/* Biểu đồ doanh thu 7 ngày */
 .chart-panel {
     min-width: 0;
 }
@@ -578,7 +575,7 @@
     font-variant-numeric: tabular-nums;
 }
 
-/* ---------- THANH CÔNG CỤ LỌC & TÌM KIẾM ---------- */
+/* Thanh tìm kiếm & lọc */
 .admin-section-head {
     display: flex;
     align-items: center;
@@ -641,7 +638,7 @@
     gap: 8px;
 }
 
-/* ---------- BẢNG DỮ LIỆU SKETCHBOOK ---------- */
+/* Bảng dữ liệu */
 .admin-table-wrap {
     width: 100%;
     max-width: 100%;
@@ -818,7 +815,7 @@
     white-space: nowrap;
 }
 
-/* Select đổi trạng thái đơn hàng trực tiếp */
+/* Đổi trạng thái đơn trực tiếp */
 .order-status-select {
     min-height: 36px;
     padding: 4px 10px;
@@ -835,7 +832,7 @@
     outline-offset: 2px;
 }
 
-/* ---------- LƯỚI THẺ DANH MỤC ---------- */
+/* Lưới danh mục */
 .category-cards-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
@@ -910,7 +907,7 @@
     border-top: 1.5px dashed var(--border-soft);
 }
 
-/* ---------- NGƯỜI DÙNG ---------- */
+/* Người dùng */
 .admin-user-cell {
     display: flex;
     align-items: center;
@@ -925,7 +922,7 @@
     font-size: 0.85rem;
 }
 
-/* ---------- MODAL BIỂU MẪU & CHI TIẾT ---------- */
+/* Modal biểu mẫu & chi tiết */
 .admin-modal-form {
     display: grid;
     gap: 14px;
@@ -1042,7 +1039,7 @@
     font-weight: 700;
 }
 
-/* Chi tiết đơn hàng trong Modal */
+/* Chi tiết đơn trong Modal */
 .order-detail-sections {
     display: grid;
     gap: 16px;
@@ -1125,7 +1122,7 @@
     border-radius: var(--radius-sm);
 }
 
-/* ---------- RESPONSIVE (1440px / 860px / 768px / 375px) ---------- */
+/* Responsive */
 @media (max-width: 1120px) {
     .kpi-sticky-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));

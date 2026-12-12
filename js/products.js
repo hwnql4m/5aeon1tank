@@ -1,6 +1,4 @@
-/* ==========================================================================
-   PRODUCTS.JS — Trang Cửa hàng (shop.html) & Chi tiết sản phẩm (product.html)
-   ========================================================================== */
+// products.js - Trang cửa hàng (shop.html) và chi tiết SP (product.html)
 (function (global) {
     'use strict';
 
@@ -10,9 +8,7 @@
     const VALID_PRICE_FILTERS = new Set(['all', 'under-60', '60-100', 'over-100']);
     const VALID_SORTS = new Set(['newest', 'price-asc', 'price-desc', 'name-asc']);
 
-    /**
-     * Kiểm tra giá hiệu lực của sản phẩm có khớp bộ lọc khoảng giá hay không.
-     */
+    // Lọc theo khoảng giá
     function matchesPriceRange(effectivePrice, rangeKey) {
         const price = Number(effectivePrice) || 0;
         switch (rangeKey) {
@@ -32,18 +28,14 @@
         return Number.isFinite(ms) ? ms : 0;
     }
 
-    /**
-     * Chuyển tham số category từ URL (id hoặc slug) về category.id hợp lệ, hoặc 'all'.
-     */
+    // Chuẩn hóa danh mục từ URL
     function resolveCategoryParam(rawCategory, categories) {
         if (!rawCategory || rawCategory === 'all') return 'all';
         const match = categories.find(c => c.id === rawCategory || c.slug === rawCategory);
         return match ? match.id : 'all';
     }
 
-    /**
-     * Lọc theo từ khóa (hỗ trợ tiếng Việt không dấu & dung sai 1 lỗi gõ), danh mục, giá và sắp xếp.
-     */
+    // Lọc và sắp xếp sản phẩm
     function filterAndSortProducts({ q = '', category = 'all', price = 'all', sort = 'newest' } = {}) {
         const products = Storage.getProducts();
         const categories = Storage.getCategories();
@@ -104,9 +96,7 @@
         };
     }
 
-    /**
-     * Lấy tối đa `limit` sản phẩm liên quan: ưu tiên cùng danh mục, thiếu thì bổ sung bán chạy.
-     */
+    // Lấy tối đa 4 sản phẩm liên quan
     function getRelatedProducts(product, limit = 4) {
         if (!product) return [];
         const others = Storage.getProducts().filter(p => p.id !== product.id);
@@ -129,7 +119,7 @@
         return [...sameCategory, ...fillers].slice(0, limit);
     }
 
-    // ---------- TRANG CỬA HÀNG (SHOP.HTML) ----------
+    // Trang cửa hàng (shop.html)
     function initShopPage() {
         const gridEl = document.getElementById('shop-grid');
         const emptyEl = document.getElementById('shop-empty');
@@ -385,7 +375,7 @@
         renderShop();
     }
 
-    // ---------- TRANG CHI TIẾT SẢN PHẨM (PRODUCT.HTML) ----------
+    // Trang chi tiết sản phẩm (product.html)
     function clampQuantity(rawValue, maxStock) {
         const max = Math.max(1, Number(maxStock) || 1);
         const parsed = parseInt(rawValue, 10);
@@ -404,21 +394,21 @@
             document.title = 'Không tìm thấy sản phẩm | Tủ sách HCMUE';
             if (breadcrumbEl) {
                 breadcrumbEl.innerHTML = `
-                    <a href="index.html">Trang chủ</a>
+                    <a href="${CONFIG.pageUrl('index.html')}">Trang chủ</a>
                     <span aria-hidden="true">/</span>
-                    <a href="shop.html">Cửa hàng</a>
+                    <a href="${CONFIG.pageUrl('shop.html')}">Cửa hàng</a>
                     <span aria-hidden="true">/</span>
                     <span aria-current="page">Không tìm thấy sản phẩm</span>
                 `;
             }
             root.innerHTML = `
                 <div class="empty-sketch-box">
-                    <img src="assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
+                    <img src="${CONFIG.assetUrl('assets/doodles/book-doodle.svg')}" alt="" aria-hidden="true">
                     <h1 style="font-size:1.5rem;margin-bottom:6px;">Không tìm thấy sản phẩm</h1>
                     <p>Sản phẩm bạn đang tìm kiếm không tồn tại hoặc đã bị gỡ khỏi Tủ sách HCMUE.</p>
                     <div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
-                        <a class="btn btn-accent" href="shop.html">Quay lại cửa hàng</a>
-                        <a class="btn btn-secondary" href="index.html">Về bản đồ sách</a>
+                        <a class="btn btn-accent" href="${CONFIG.pageUrl('shop.html')}">Quay lại cửa hàng</a>
+                        <a class="btn btn-secondary" href="${CONFIG.pageUrl('index.html')}">Về trang chủ</a>
                     </div>
                 </div>
             `;
@@ -445,12 +435,12 @@
 
             if (breadcrumbEl) {
                 breadcrumbEl.innerHTML = `
-                    <a href="index.html">Trang chủ</a>
+                    <a href="${CONFIG.pageUrl('index.html')}">Trang chủ</a>
                     <span aria-hidden="true">/</span>
-                    <a href="shop.html">Cửa hàng</a>
+                    <a href="${CONFIG.pageUrl('shop.html')}">Cửa hàng</a>
                     <span aria-hidden="true">/</span>
                     ${category
-                        ? `<a href="shop.html?category=${encodeURIComponent(category.id)}">${UI.escapeHtml(catName)}</a>`
+                        ? `<a href="${CONFIG.pageUrl(`shop.html?category=${encodeURIComponent(category.id)}`)}">${UI.escapeHtml(catName)}</a>`
                         : `<span>${UI.escapeHtml(catName)}</span>`}
                     <span aria-hidden="true">/</span>
                     <span aria-current="page">${UI.escapeHtml(product.name)}</span>
@@ -484,17 +474,17 @@
                     <div class="gallery-column">
                         <div class="gallery-main-frame">
                             ${hasSale ? `<span class="sale-sticker">-${discountPct}%</span>` : ''}
-                            <img id="product-main-image" src="${UI.escapeHtml(gallery[0])}" alt="${UI.escapeHtml(product.name)}">
+                            <img id="product-main-image" src="${UI.escapeHtml(CONFIG.assetUrl(gallery[0]))}" alt="${UI.escapeHtml(product.name)}">
                         </div>
 
                         <div class="gallery-thumbs" id="detail-gallery-thumbs" role="group" aria-label="Ảnh xem trước sản phẩm">
                             ${gallery.map((src, idx) => `
                                 <button type="button"
                                         class="thumb-btn${idx === 0 ? ' is-active' : ''}"
-                                        data-thumb-src="${UI.escapeHtml(src)}"
+                                        data-thumb-src="${UI.escapeHtml(CONFIG.assetUrl(src))}"
                                         aria-label="Xem ảnh ${idx + 1} của ${UI.escapeHtml(product.name)}"
                                         aria-pressed="${idx === 0 ? 'true' : 'false'}">
-                                    <img src="${UI.escapeHtml(src)}" alt="${UI.escapeHtml(product.name)} – ảnh ${idx + 1}">
+                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(src))}" alt="${UI.escapeHtml(product.name)} – ảnh ${idx + 1}">
                                 </button>
                             `).join('')}
                         </div>
@@ -502,7 +492,7 @@
 
                     <div class="detail-info-card">
                         <a class="detail-cat-pill"
-                           href="shop.html?category=${encodeURIComponent(category ? category.id : 'all')}"
+                           href="${CONFIG.pageUrl(`shop.html?category=${encodeURIComponent(category ? category.id : 'all')}`)}"
                            style="--card-accent:${UI.escapeHtml(accent)};">
                             <span class="cat-dot" aria-hidden="true"></span>
                             ${UI.escapeHtml(catName)}
@@ -631,7 +621,7 @@
                 if (qtyInput) qtyInput.value = String(qty);
                 const ok = Cart.addToCart(product.id, qty);
                 if (ok) {
-                    global.location.href = 'cart.html';
+                    global.location.href = CONFIG.pageUrl('cart.html');
                 }
             });
         }
