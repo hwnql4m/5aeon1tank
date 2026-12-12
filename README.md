@@ -14,7 +14,6 @@
 3. [Kiến trúc và mã nguồn](#kiến-trúc-và-mã-nguồn)
 4. [Triển khai kỹ thuật](#triển-khai-kỹ-thuật)
 5. [Kiểm thử và nghiệm thu](#kiểm-thử-và-nghiệm-thu)
-6. [Phụ lục thuyết trình](#phụ-lục-thuyết-trình)
 
 ## Tổng quan và phạm vi
 
