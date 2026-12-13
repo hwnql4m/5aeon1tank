@@ -89,11 +89,6 @@ Khi mở website bằng trình duyệt, có thể kiểm tra nhanh các luồng 
 | Khóa tài khoản | Admin khóa tài khoản `thungoc@hcmue.edu.vn` rồi đăng xuất | Đăng nhập lại bằng `thungoc@hcmue.edu.vn` báo tài khoản bị khóa |
 | Giao diện di động | Thu hẹp cửa sổ về `375px` và bật chế độ tối | Thẻ xếp dọc gọn, không có thanh cuộn ngang, giữ màu tối khi tải lại |
 
-Nếu môi trường làm việc có thư mục `tests/` cục bộ cùng Node.js 22 trở lên và Google Chrome, chạy lệnh kiểm thử tự động toàn luồng:
-
-```powershell
-node tests/ui-smoke.mjs
-```
 
 ## Giới hạn hiện tại
 
