@@ -5,7 +5,9 @@
     const SketchShop = global.SketchShop || (global.SketchShop = {});
     const { STORAGE_KEYS } = SketchShop.CONFIG;
 
-    // Tạo ngày lùi N ngày cho dữ liệu mẫu
+    const SEED_VERSION = '4';
+    const SEED_VERSION_KEY = 'seedVersion';
+
     function daysAgoIso(days, hour = 14) {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -257,9 +259,9 @@
                 price: 88000,
                 salePrice: null,
                 stock: 50,
-                image: 'assets/images/placeholders/prd-09.svg',
+                image: 'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-09.svg',
+                    'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -303,6 +305,8 @@
                 price: 105000,
                 salePrice: null,
                 stock: 22,
+                // Trước đây gắn nhầm ảnh của Tâm lý học, đã trả về ảnh tạm.
+                // Có ảnh riêng thì đổi thành đường dẫn ảnh đó.
                 image: 'assets/images/placeholders/prd-11.svg',
                 gallery: [
                     'assets/images/placeholders/prd-11.svg',
@@ -468,9 +472,9 @@
                 price: 54000,
                 salePrice: null,
                 stock: 64,
-                image: 'assets/images/placeholders/prd-18.svg',
+                image: 'assets/images/bo_6_but_highlight.jfif',
                 gallery: [
-                    'assets/images/placeholders/prd-18.svg',
+                    'assets/images/bo_6_but_highlight.jfif',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -514,9 +518,9 @@
                 price: 135000,
                 salePrice: 115000,
                 stock: 20,
-                image: 'assets/images/placeholders/prd-20.svg',
+                image: 'assets/images/tui_tote_canvas_dhsp_4.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-20.svg',
+                    'assets/images/tui_tote_canvas_dhsp_4.jpg',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -629,7 +633,8 @@
                 note: 'Gọi trước khi giao 15 phút',
                 paymentMethod: 'cod',
                 items: [
-                    { productId: 'prd-09', name: 'Giáo trình Tâm lý học đại cương', image: 'assets/images/placeholders/prd-09.svg', unitPrice: 88000, quantity: 1, lineTotal: 88000 },
+                    // Đã đồng bộ ảnh với sản phẩm prd-09
+                    { productId: 'prd-09', name: 'Giáo trình Tâm lý học đại cương', image: 'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg', unitPrice: 88000, quantity: 1, lineTotal: 88000 },
                     { productId: 'prd-18', name: 'Bộ 6 Bút Highlight Pastel Dịu Mắt', image: 'assets/images/placeholders/prd-18.svg', unitPrice: 54000, quantity: 1, lineTotal: 54000 }
                 ],
                 subtotal: 142000,
@@ -735,7 +740,16 @@
             writeJson(STORAGE_KEYS.orders, buildSeedOrders());
             writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
             localStorage.setItem(STORAGE_KEYS.seeded, '1');
+            localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
         } else {
+            // Nếu số phiên bản dữ liệu mẫu đã đổi thì nạp lại danh mục và sản phẩm mới
+            // (không đụng tới giỏ hàng, người dùng, đơn hàng)
+            if (localStorage.getItem(SEED_VERSION_KEY) !== SEED_VERSION) {
+                writeJson(STORAGE_KEYS.categories, buildSeedCategories());
+                writeJson(STORAGE_KEYS.products, buildSeedProducts());
+                localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
+            }
+
             const existingUsers = readJson(STORAGE_KEYS.users, null);
             if (!Array.isArray(existingUsers)) {
                 writeJson(STORAGE_KEYS.users, buildSeedUsers());
@@ -783,6 +797,7 @@
         writeJson(STORAGE_KEYS.orders, buildSeedOrders());
         writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
         localStorage.setItem(STORAGE_KEYS.seeded, '1');
+        localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
 
         if (!keepAdminSession || !current || current.role !== 'admin') {
             clearCurrentUser();
