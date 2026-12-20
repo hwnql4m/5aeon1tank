@@ -5,7 +5,9 @@
     const SketchShop = global.SketchShop || (global.SketchShop = {});
     const { STORAGE_KEYS } = SketchShop.CONFIG;
 
-    // Tạo ngày lùi N ngày cho dữ liệu mẫu
+    const SEED_VERSION = '5';
+    const SEED_VERSION_KEY = 'seedVersion';
+
     function daysAgoIso(days, hour = 14) {
         const d = new Date();
         d.setDate(d.getDate() - days);
@@ -138,9 +140,9 @@
                 price: 115000,
                 salePrice: 98000,
                 stock: 25,
-                image: 'assets/images/placeholders/prd-04.svg',
+                image: 'assets/images/placeholders/laptrinhweb_va_js.jfif',
                 gallery: [
-                    'assets/images/placeholders/prd-04.svg',
+                    'assets/images/placeholders/laptrinhweb_va_js.jfif',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -163,9 +165,9 @@
                 price: 110000,
                 salePrice: null,
                 stock: 30,
-                image: 'assets/images/placeholders/prd-05.svg',
+                image: 'assets/images/placeholders/giao-trinh-vat-ly-dai-cuong.webp',
                 gallery: [
-                    'assets/images/placeholders/prd-05.svg',
+                    'assets/images/placeholders/giao-trinh-vat-ly-dai-cuong.webp',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -186,9 +188,9 @@
                 price: 128000,
                 salePrice: 109000,
                 stock: 19,
-                image: 'assets/images/placeholders/prd-06.svg',
+                image: 'assets/images/placeholders/giao_trinh_hoa_hoc_huu_co.png',
                 gallery: [
-                    'assets/images/placeholders/prd-06.svg',
+                    'assets/images/placeholders/giao_trinh_hoa_hoc_huu_co.png',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -209,9 +211,9 @@
                 price: 96000,
                 salePrice: null,
                 stock: 27,
-                image: 'assets/images/placeholders/prd-07.svg',
+                image: 'assets/images/placeholders/giao_trinh_sinh_hoc_te_bao.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-07.svg',
+                    'assets/images/placeholders/giao_trinh_sinh_hoc_te_bao.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -232,9 +234,9 @@
                 price: 82000,
                 salePrice: 70000,
                 stock: 45,
-                image: 'assets/images/placeholders/prd-08.svg',
+                image: 'assets/images/placeholders/bai_tap_xstk.jfif',
                 gallery: [
-                    'assets/images/placeholders/prd-08.svg',
+                    'assets/images/placeholders/bai_tap_xstk.jfif',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -257,9 +259,9 @@
                 price: 88000,
                 salePrice: null,
                 stock: 50,
-                image: 'assets/images/placeholders/prd-09.svg',
+                image: 'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-09.svg',
+                    'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -280,9 +282,9 @@
                 price: 79000,
                 salePrice: 69000,
                 stock: 38,
-                image: 'assets/images/placeholders/prd-10.svg',
+                image: 'assets/images/placeholders/giao_duc_hoc_dai_cuong.png',
                 gallery: [
-                    'assets/images/placeholders/prd-10.svg',
+                    'assets/images/placeholders/giao_duc_hoc_dai_cuong.png',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -303,9 +305,11 @@
                 price: 105000,
                 salePrice: null,
                 stock: 22,
-                image: 'assets/images/placeholders/prd-11.svg',
+                // Trước đây gắn nhầm ảnh của Tâm lý học, đã trả về ảnh tạm.
+                // Có ảnh riêng thì đổi thành đường dẫn ảnh đó.
+                image: 'assets/images/placeholders/ly_luan_day_hoc_hien_dai.png',
                 gallery: [
-                    'assets/images/placeholders/prd-11.svg',
+                    'assets/images/placeholders/ly_luan_day_hoc_hien_dai.png',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -326,9 +330,9 @@
                 price: 135000,
                 salePrice: 118000,
                 stock: 18,
-                image: 'assets/images/placeholders/prd-12.svg',
+                image: 'assets/images/placeholders/lich_su_van_minh_the_gioi.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-12.svg',
+                    'assets/images/placeholders/lich_su_van_minh_the_gioi.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -351,9 +355,9 @@
                 price: 145000,
                 salePrice: 129000,
                 stock: 36,
-                image: 'assets/images/placeholders/prd-13.svg',
+                image: 'assets/images/placeholders/tieng_anh_b1_b2.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-13.svg',
+                    'assets/images/placeholders/tieng_anh_b1_b2.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -374,9 +378,9 @@
                 price: 98000,
                 salePrice: null,
                 stock: 24,
-                image: 'assets/images/placeholders/prd-14.svg',
+                image: 'assets/images/placeholders/ngu_phap_tieng_nhat_n4.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-14.svg',
+                    'assets/images/placeholders/ngu_phap_tieng_nhat_n4.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -397,9 +401,9 @@
                 price: 68000,
                 salePrice: null,
                 stock: 40,
-                image: 'assets/images/placeholders/prd-15.svg',
+                image: 'assets/images/placeholders/ky_nang_thuyet_trinh_hieu_qua.webp',
                 gallery: [
-                    'assets/images/placeholders/prd-15.svg',
+                    'assets/images/placeholders/ky_nang_thuyet_trinh_hieu_qua.webp',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -420,9 +424,9 @@
                 price: 92000,
                 salePrice: null,
                 stock: 29,
-                image: 'assets/images/placeholders/prd-16.svg',
+                image: 'assets/images/placeholders/phuong_phap_nckh.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-16.svg',
+                    'assets/images/placeholders/phuong_phap_nckh.jpg',
                     'assets/images/placeholders/detail-pages.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -445,9 +449,9 @@
                 price: 65000,
                 salePrice: 55000,
                 stock: 58,
-                image: 'assets/images/placeholders/prd-17.svg',
+                image: 'assets/images/placeholders/so_ghi_chep_a5_giay_kem.jfif',
                 gallery: [
-                    'assets/images/placeholders/prd-17.svg',
+                    'assets/images/placeholders/so_ghi_chep_a5_giay_kem.jfif',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-pages.svg'
                 ],
@@ -468,9 +472,9 @@
                 price: 54000,
                 salePrice: null,
                 stock: 64,
-                image: 'assets/images/placeholders/prd-18.svg',
+                image: 'assets/images/bo_6_but_highlight.jfif',
                 gallery: [
-                    'assets/images/placeholders/prd-18.svg',
+                    'assets/images/bo_6_but_highlight.jfif',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -491,9 +495,9 @@
                 price: 35000,
                 salePrice: null,
                 stock: 80,
-                image: 'assets/images/placeholders/prd-19.svg',
+                image: 'assets/images/placeholders/sticker_hcmue.png',
                 gallery: [
-                    'assets/images/placeholders/prd-19.svg',
+                    'assets/images/placeholders/sticker_hcmue.png',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -514,9 +518,9 @@
                 price: 135000,
                 salePrice: 115000,
                 stock: 20,
-                image: 'assets/images/placeholders/prd-20.svg',
+                image: 'assets/images/tui_tote_canvas_dhsp_4.jpg',
                 gallery: [
-                    'assets/images/placeholders/prd-20.svg',
+                    'assets/images/tui_tote_canvas_dhsp_4.jpg',
                     'assets/images/placeholders/detail-closeup.svg',
                     'assets/images/placeholders/detail-back.svg'
                 ],
@@ -629,7 +633,8 @@
                 note: 'Gọi trước khi giao 15 phút',
                 paymentMethod: 'cod',
                 items: [
-                    { productId: 'prd-09', name: 'Giáo trình Tâm lý học đại cương', image: 'assets/images/placeholders/prd-09.svg', unitPrice: 88000, quantity: 1, lineTotal: 88000 },
+                    // Đã đồng bộ ảnh với sản phẩm prd-09
+                    { productId: 'prd-09', name: 'Giáo trình Tâm lý học đại cương', image: 'assets/images/giao_trinh_tam_ly_hoc_dai_cuong.jpg', unitPrice: 88000, quantity: 1, lineTotal: 88000 },
                     { productId: 'prd-18', name: 'Bộ 6 Bút Highlight Pastel Dịu Mắt', image: 'assets/images/placeholders/prd-18.svg', unitPrice: 54000, quantity: 1, lineTotal: 54000 }
                 ],
                 subtotal: 142000,
@@ -735,7 +740,16 @@
             writeJson(STORAGE_KEYS.orders, buildSeedOrders());
             writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
             localStorage.setItem(STORAGE_KEYS.seeded, '1');
+            localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
         } else {
+            // Nếu số phiên bản dữ liệu mẫu đã đổi thì nạp lại danh mục và sản phẩm mới
+            // (không đụng tới giỏ hàng, người dùng, đơn hàng)
+            if (localStorage.getItem(SEED_VERSION_KEY) !== SEED_VERSION) {
+                writeJson(STORAGE_KEYS.categories, buildSeedCategories());
+                writeJson(STORAGE_KEYS.products, buildSeedProducts());
+                localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
+            }
+
             const existingUsers = readJson(STORAGE_KEYS.users, null);
             if (!Array.isArray(existingUsers)) {
                 writeJson(STORAGE_KEYS.users, buildSeedUsers());
@@ -783,6 +797,7 @@
         writeJson(STORAGE_KEYS.orders, buildSeedOrders());
         writeJson(STORAGE_KEYS.cart, { items: [], couponCode: null });
         localStorage.setItem(STORAGE_KEYS.seeded, '1');
+        localStorage.setItem(SEED_VERSION_KEY, SEED_VERSION);
 
         if (!keepAdminSession || !current || current.role !== 'admin') {
             clearCurrentUser();
