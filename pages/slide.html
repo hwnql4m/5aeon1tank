@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Thuyết trình đồ án Tủ sách HCMUE: chọn sách trong ngân sách, đặt cọc, nhận tại trường và đánh giá.">
+    <title>Thuyết trình | Tủ sách HCMUE</title>
+    <link rel="icon" href="../assets/images/fitlogo.png">
+    <link rel="stylesheet" href="../css/slide.css">
+    <link rel="stylesheet" href="../css/slide-lab.css">
+    <script src="../js/slide-lab.js" defer></script>
+    <script src="../js/slide.js" defer></script>
+</head>
+<body>
+    <main id="viewport" aria-label="Thuyết trình đồ án Tủ sách HCMUE">
+        <div id="deck">
+            <section class="slide dark cover">
+                <p class="eyebrow">Trường Đại học Sư phạm TP.HCM <span>·</span> Khoa Công nghệ Thông tin</p>
+                <div class="split">
+                    <div>
+                        <p class="course">Đồ án học phần &nbsp; / &nbsp; COMP1802</p>
+                        <h1>Tủ sách <br><em>HCMUE</em></h1>
+                        <p class="tagline">Từ dự toán học kỳ<br>đến nhận sách tại trường</p>
+                    </div>
+                    <div class="covers" aria-hidden="true">
+                        <img src="../assets/images/catalog/prd-37.webp" alt="">
+                        <img src="../assets/images/catalog/prd-29.webp" alt="">
+                        <img src="../assets/images/catalog/prd-23.webp" alt="">
+                    </div>
+                </div>
+                <div class="team">
+                    <p>Hoàng Thành &nbsp; / &nbsp; Anh Tài &nbsp; / &nbsp; Long Vũ &nbsp; / &nbsp; Hồng Lãm &nbsp; / &nbsp; Nhật Anh</p>
+                    <button type="button" id="coverLab">Mở code và web →</button>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Trương Hoàng Thành" data-time="00:00 – 00:40" hidden>Em xin giới thiệu Tủ sách HCMUE, website mua giáo trình cho sinh viên. Nhóm sẽ trình bày qua một câu chuyện: chọn sách trong ngân sách, mua không cần tài khoản và nhận tại trường. Toàn bộ giao dịch trong phần trình diễn là mô phỏng, không có tiền thật.</p>
+                <script type="text/plain" class="lab-source" data-title="Giao diện nút bấm" data-web="../index.html"
+                        data-lines="css/components.css:373-394" data-at="2"
+                        data-talk="Nút .btn dùng inline-flex để căn giữa chữ và biểu tượng. Khi rê chuột, transform dời nút lên hai điểm ảnh và box-shadow đổi bóng. Thử thay var(--bg-card) bằng gold rồi bấm Chạy: chỉ nút minh họa đổi màu."
+                        data-tip="Đổi màu nền hoặc độ bo góc trong code. So sánh với nút Thêm vào giỏ trên trang chủ.">
+                    <style>
+                    .btn {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        gap: 8px;
+                        min-height: 44px;
+                        padding: 9px 18px;
+                        border: 2px solid var(--border-ink);
+                        border-radius: var(--radius-sm);
+                        background: var(--bg-card);
+                        color: var(--ink);
+                        font-weight: 700;
+                        font-size: 0.9rem;
+                        text-decoration: none;
+                        box-shadow: var(--shadow-ink-sm);
+                        transition: transform 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring), background-color 150ms var(--ease-ink);
+                    }
+
+                    .btn:hover:not(:disabled) {
+                        transform: translate(-2px, -2px);
+                        box-shadow: var(--shadow-ink);
+                    }
+                    </style>
+
+                    <button class="btn">+ Giỏ</button>
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">01 · Nhu cầu sinh viên</p>
+                <h2>Đầu học kỳ, sinh viên cần quyết định gì?</h2>
+                <div class="split wide-left">
+                    <figure>
+                        <div class="live-mount" data-width="1280"></div>
+                        <figcaption>Cuộn và bấm <b>+ Giỏ</b> · <a href="../index.html" data-lab>Xem code và web →</a></figcaption>
+                    </figure>
+                    <ol class="steps">
+                        <li><h3>Chọn cuốn nào?</h3>Tìm theo tên sách hoặc theo học phần.</li>
+                        <li><h3>Mua hết bao nhiêu?</h3>Loại sách đã có, tính phần còn thiếu so với ngân sách.</li>
+                        <li><h3>Nhận ở đâu?</h3>Chọn giao tận nơi hoặc hẹn giờ nhận tại trường.</li>
+                    </ol>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Trương Hoàng Thành" data-time="00:40 – 02:00" hidden>Mở trang chủ, bấm mũi tên của dải bán chạy và thử lọc một nhóm sản phẩm. Các thẻ ở trang chủ lấy xen kẽ từ năm danh mục. Sau khi chọn Xem thêm, người dùng chuyển sang cửa hàng. Mời Anh Tài trình bày cách tìm đúng cuốn sách và xác định phần cần mua.</p>
+                <script type="text/plain" class="lab-source" data-title="Chọn sách bán chạy" data-web="../index.html"
+                        data-lines="js/home.js:50-66"
+                        data-talk="pickBestsellers chọn nhóm có bestSeller trước rồi xếp theo soldCount giảm dần. Nếu chưa đủ 8 sản phẩm, hàm mới lấy thêm nhóm còn lại. Vì vậy Sổ tay bán 95 cuốn vẫn đứng sau hai sách được đánh dấu."
+                        data-tip="Đổi soldCount rồi chạy lại để xem thứ tự. Trên web, bấm mũi tên ở dải Bán chạy nhất.">
+                    function pickBestsellers(products) {
+                        const bySoldDesc = (a, b) =>
+                            (Number(b.soldCount) || 0) - (Number(a.soldCount) || 0)
+                            || String(a.name || '').localeCompare(String(b.name || ''), 'vi');
+
+                        const marked = products.filter(p => Boolean(p.bestSeller)).sort(bySoldDesc);
+                        if (marked.length >= BESTSELLERS_MIN_ITEMS) {
+                            return marked;
+                        }
+
+                        const markedIds = new Set(marked.map(p => p.id));
+                        const fillers = products
+                            .filter(p => !markedIds.has(p.id))
+                            .sort(bySoldDesc);
+
+                        return [...marked, ...fillers].slice(0, Math.min(BESTSELLERS_MIN_ITEMS, products.length));
+                    }
+
+                    // Dữ liệu thử · ưu tiên sách được đánh dấu
+                    const BESTSELLERS_MIN_ITEMS = 8;
+                    const books = [
+                        { id: 1, name: 'Đại số', bestSeller: true, soldCount: 31 },
+                        { id: 2, name: 'Toán rời rạc', bestSeller: true, soldCount: 84 },
+                        { id: 3, name: 'Sổ tay', bestSeller: false, soldCount: 95 }
+                    ];
+                    console.log(pickBestsellers(books).map(p => p.name).join(' → '));
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">02 · Cửa hàng</p>
+                <h2>Từ một từ khóa đến đúng cuốn sách</h2>
+                <div class="split">
+                    <div class="stack">
+                        <div>
+                            <h3>40 sản phẩm · 5 danh mục</h3>
+                            <p>Thử hai cách tìm trong cửa hàng:</p>
+                        </div>
+                        <div>
+                            <a class="query" href="shop.html?q=dai%20so" data-lab>dai so →</a>
+                            <p>Tìm Đại số sơ cấp khi gõ không dấu.</p>
+                        </div>
+                        <div>
+                            <a class="query" href="shop.html?q=toasn" data-lab>toasn →</a>
+                            <p>Vẫn gợi ý Toán rời rạc khi gõ thừa một ký tự.</p>
+                        </div>
+                    </div>
+                    <div class="paper gallery">
+                        <img id="preview" src="../assets/images/book1.png" alt="Bìa Giáo trình Toán rời rạc">
+                        <div>
+                            <p class="label">Đổi ảnh để xem thử</p>
+                            <h3>Giáo trình<br>Toán rời rạc</h3>
+                            <p class="price">105.000₫</p>
+                            <div id="thumbs" role="group" aria-label="Ảnh sản phẩm">
+                                <button type="button" aria-pressed="true"><img src="../assets/images/book1.png" alt="Bìa Giáo trình Toán rời rạc"></button>
+                                <button type="button" aria-pressed="false"><img src="../assets/images/gallery/prd-01-studio.webp" alt="Góc học tập"></button>
+                                <button type="button" aria-pressed="false"><img src="../assets/images/gallery/prd-01-note.webp" alt="Phiếu thông tin"></button>
+                            </div>
+                            <a href="product.html?id=prd-01" data-lab>Mở chi tiết sách →</a>
+                        </div>
+                    </div>
+                </div>
+                <p class="speech" data-speaker="Trương Anh Tài" data-time="02:00 – 02:50" hidden>Gõ dai so rồi thử toasn. Với mỗi từ, thuật toán ưu tiên trùng chính xác trước khi xét tiền tố và một lỗi gõ. Mở Toán rời rạc, đổi ảnh bìa sang góc học tập và phiếu thông tin. Chỉ vào giá bán 105.000 đồng, tồn kho, nút chọn số lượng, sách liên quan và đánh giá mẫu.</p>
+                <script type="text/plain" class="lab-source" data-title="Tìm sách khi gõ sai" data-web="shop.html?q=toasn"
+                        data-lines="js/ui.js:45-84"
+                        data-talk="normalizeWords bỏ dấu và đổi đ thành d. Trong rankWord, trùng từ được 0 điểm, trùng tiền tố 1, sai một thao tác gõ 3. scoreTextQuery cộng điểm tốt nhất của từng từ. Infinity nghĩa là không có kết quả đủ khớp."
+                        data-tip="Thử “toasn” và “dai so” trong ô tìm kiếm. Đổi từ khóa cuối đoạn code để so sánh điểm: càng thấp càng khớp.">
+                    function normalizeWords(text) {
+                        return String(text || '')
+                            .toLowerCase()
+                            .normalize('NFD')
+                            .replace(/\p{M}/gu, '')
+                            .replaceAll('đ', 'd')
+                            .match(/[a-z0-9]+/g) || [];
+                    }
+
+                    function oneEdit(a, b) {
+                        if (a.length > b.length) [a, b] = [b, a];
+                        let i = 0;
+                        while (i < a.length && a[i] === b[i]) i++;
+                        if (a.length !== b.length) return a.slice(i) === b.slice(i + 1);
+                        return a.slice(i + 1) === b.slice(i + 1)
+                            || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+                    }
+
+                    function rankWord(term, word) {
+                        if (word === term) return 0;
+                        if (word.startsWith(term)) return 1;
+                        if (term.length >= 3 && [-1, 0, 1].some(offset => {
+                            const len = term.length + offset;
+                            return len > 0 && word.length >= len && oneEdit(term, word.slice(0, len));
+                        })) {
+                            return 3;
+                        }
+                        return Infinity;
+                    }
+
+                    function scoreTextQuery(query, targetText) {
+                        const terms = normalizeWords(query);
+                        if (!terms.length) return 0;
+                        const targetWords = normalizeWords(targetText);
+                        if (!targetWords.length) return Infinity;
+                        return terms.reduce((total, term) => {
+                            const best = Math.min(...targetWords.map(w => rankWord(term, w)));
+                            return total + best;
+                        }, 0);
+                    }
+
+                    // Dữ liệu thử · chính xác, tiền tố, sai một ký tự, không khớp
+                    const title = 'Giáo trình Toán rời rạc';
+                    for (const q of ['toan', 'toa', 'toasn', 'xyzabc']) {
+                        console.log(q, '→', scoreTextQuery(q, title));
+                    }
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">02 · Tủ sách học kỳ</p>
+                <h2>Ngân sách <em id="budgetLabel">120.000₫</em> có đủ không?</h2>
+                <div class="split" id="estimate">
+                    <div>
+                        <h3><a href="semester.html" data-lab>Học phần Toán rời rạc →</a></h3>
+                        <p>Chọn sách cần mua, bỏ tích sách đã có.</p>
+                        <label class="book-row">
+                            <input type="checkbox" value="105000" checked>
+                            <span>Toán rời rạc<small>Bắt buộc theo ví dụ</small></span><b>105.000₫</b>
+                        </label>
+                        <label class="book-row">
+                            <input type="checkbox" value="75000" data-extra checked>
+                            <span>Đại số sơ cấp<small>Tham khảo</small></span><b>75.000₫</b>
+                        </label>
+                        <label class="book-row">
+                            <input type="checkbox" value="70000" data-extra checked>
+                            <span>Bài tập Xác suất thống kê<small>Tham khảo</small></span><b>70.000₫</b>
+                        </label>
+                    </div>
+                    <div class="paper">
+                        <label class="line" for="budget">Ngân sách (₫)
+                            <input type="number" id="budget" value="120000" min="0" max="999999999" step="1" inputmode="numeric" required aria-describedby="balance">
+                        </label>
+                        <div aria-live="polite">
+                            <p class="label">Tổng tiền sách</p>
+                            <strong class="amount" id="cost">250.000₫</strong>
+                            <p id="balance"></p>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="primary" id="suggest">Áp dụng gợi ý</button>
+                            <button type="button" id="resetBudget">Làm lại</button>
+                        </div>
+                    </div>
+                </div>
+                <p class="fine">Dữ liệu học phần mang tính tham khảo, cần nhóm tự xác nhận — không phải giáo trình bắt buộc chính thức của trường.</p>
+                <p class="speech" data-speaker="Trương Anh Tài" data-time="02:50 – 04:00" hidden>Vào Tủ sách học kỳ, chọn học phần Toán rời rạc và nhập 120000. Tích rồi bỏ tích Đã có để quan sát thay đổi. Bấm Áp dụng gợi ý: hệ thống ưu tiên tạm bỏ hai sách tham khảo, giữ cuốn 105.000 đồng. Gợi ý không thay sách cũ trong giỏ. Nhấn mạnh đây là dữ liệu tham khảo, không phải quy định của trường. Chuyển cho Long Vũ.</p>
+                <script type="text/plain" class="lab-source" data-title="Ưu tiên sách cần mua" data-web="semester.html"
+                        data-lines="js/semester.js:92-98" data-at="13"
+                        data-talk="Ngân sách 120.000₫ còn thiếu 130.000₫. estimate chỉ lọc sách tham khảo, xét giá cao trước và dừng khi bù đủ phần thiếu. Bỏ 75.000₫ và 70.000₫ giúp giữ cuốn 105.000₫ và còn dư 15.000₫."
+                        data-tip="Áp dụng gợi ý với 120.000₫ trên web. Đổi ngân sách trong code thành 180000: chỉ cần bỏ một cuốn tham khảo.">
+                    // Dữ liệu thử · đang chọn 3 cuốn
+                    const budget = 120000;
+                    const chosen = [
+                        { price: 105000, extra: false },
+                        { price: 75000, extra: true },
+                        { price: 70000, extra: true }
+                    ];
+                    const total = chosen.reduce((sum, p) => sum + p.price, 0);
+                    const gap = total - budget;
+                    let suggested;
+
+                    // Trích hàm estimate
+                    suggested = [];
+                    let reduction = 0;
+                    for (const p of chosen.filter(p => p.extra).sort((a, b) => b.price - a.price)) {
+                        if (gap === null || reduction >= gap) break;
+                        suggested.push(p);
+                        reduction += p.price;
+                    }
+
+                    console.log('Tạm bỏ:', suggested.length, 'cuốn');
+                    console.log('Cần mua:', total - reduction, 'đồng');
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">03 · Giỏ hàng và Mua ngay</p>
+                <h2>Mua ngay có làm thay đổi giỏ cũ?</h2>
+                <div class="split">
+                    <div class="stack">
+                        <div class="book">
+                            <img src="../assets/images/book2.png" alt="">
+                            <div>
+                                <p class="label">Đang trong giỏ</p>
+                                <h3>Đại số sơ cấp × 1</h3>
+                                <p>75.000₫ · Đã áp dụng SALE10.</p>
+                            </div>
+                        </div>
+                        <div class="book">
+                            <img src="../assets/images/book1.png" alt="">
+                            <div>
+                                <p class="label">Chọn Mua ngay</p>
+                                <h3>Toán rời rạc × 1</h3>
+                                <p><a href="product.html?id=prd-01" data-lab>Thử Mua ngay trên web →</a></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="paper">
+                        <p class="label">Hóa đơn Mua ngay · 1 cuốn</p>
+                        <p class="line">Toán rời rạc <b>105.000₫</b></p>
+                        <p class="line">Giao tận nơi <b>25.000₫</b></p>
+                        <p class="line total">Tổng cộng <b>130.000₫</b></p>
+                        <button type="button" data-reveal>Hủy hoặc mua xong thì sao?</button>
+                        <p class="frag">Giỏ vẫn giữ Đại số sơ cấp và mã SALE10.</p>
+                    </div>
+                </div>
+                <p class="speech" data-speaker="Hồ Đặng Long Vũ" data-time="04:00 – 04:55" hidden>Thêm một cuốn Đại số sơ cấp vào giỏ, áp dụng SALE10. Mở Toán rời rạc rồi bấm Mua ngay. Đơn riêng chỉ có một cuốn 105.000 đồng và 25.000 đồng phí giao. Bấm Hủy mua ngay rồi mở lại giỏ để chứng minh vẫn còn Đại số và mã giảm. Tiếp theo thêm Toán rời rạc bằng nút Thêm vào giỏ để chuẩn bị thanh toán hai cuốn.</p>
+                <script type="text/plain" class="lab-source" data-title="Tách Mua ngay khỏi giỏ" data-web="product.html?id=prd-01"
+                        data-lines="js/cart.js:458-467 js/products.js:627-627" data-at="1 19"
+                        data-talk="Nút Mua ngay tạo URL có mode, productId và quantity. checkoutSource kiểm tra số lượng rồi dựng danh sách đúng một sản phẩm, không dùng mã giảm của giỏ. Khi không có tham số mua riêng, hàm mới đọc giỏ cũ."
+                        data-tip="Bấm Đặt lại web để giỏ chỉ có Đại số. Mua ngay 2 cuốn Toán rồi hủy và kiểm tra giỏ. Trong code, thử qty = 0.">
+                    function checkoutSource(params) {
+                        if (!params.has('mode') && !params.has('productId') && !params.has('quantity')) {
+                            return Storage.getCart();
+                        }
+                        const productId = params.get('productId');
+                        const quantity = Number(params.get('quantity'));
+                        if (params.get('mode') !== 'BUY_NOW' || !productId || !Number.isSafeInteger(quantity) || quantity < 1
+                            || !/^\d+$/.test(params.get('quantity')) || ['mode', 'productId', 'quantity'].some(k => params.getAll(k).length !== 1)) return null;
+                        return { items: [{ productId, quantity }], couponCode: null };
+                    }
+
+                    // Dữ liệu thử · giỏ cũ và nút Mua ngay
+                    const Storage = { getCart: () => ({
+                        items: [{ productId: 'prd-02', quantity: 1 }],
+                        couponCode: 'SALE10'
+                    }) };
+                    const product = { id: 'prd-01' };
+                    const qty = 2;
+                    const params = new URLSearchParams({ mode: 'BUY_NOW', productId: product.id, quantity: qty });
+                    console.log('Mua ngay:', checkoutSource(params));
+                    console.log('Giỏ cũ:', checkoutSource(new URLSearchParams()));
+                </script>
+            </section>
+
+            <section class="slide dark" hidden>
+                <p class="eyebrow">03 · Thanh toán mô phỏng</p>
+                <h2>Mua không cần đăng nhập: cọc <em>30%</em></h2>
+                <div class="split">
+                    <div>
+                        <h3>Giỏ hai cuốn</h3>
+                        <p>Toán rời rạc và Đại số sơ cấp</p>
+                        <p class="line">Tiền sách <b>180.000₫</b></p>
+                        <p class="line">Giảm 10% với SALE10 <b>−18.000₫</b></p>
+                        <p class="line">Phí giao <b id="shipping">25.000₫</b></p>
+                        <div class="switch" id="delivery" role="group" aria-label="Thử đổi phương thức nhận sách">
+                            <button type="button" aria-pressed="true" value="25000">Giao tận nơi</button>
+                            <button type="button" aria-pressed="false" value="0">Nhận tại trường</button>
+                        </div>
+                    </div>
+                    <div class="paper" aria-live="polite">
+                        <p class="label">Tổng đơn</p>
+                        <strong class="amount" id="orderTotal">187.000₫</strong>
+                        <div class="ratio"></div>
+                        <p class="line">Cọc trước · 30% <b id="deposit">56.100₫</b></p>
+                        <p class="line">Khi nhận · 70% <b id="remainder">130.900₫</b></p>
+                    </div>
+                </div>
+                <p class="fine">Thử đổi cách nhận để so sánh. <a href="checkout.html" data-lab>Điền đơn và thử cọc ngay trên slide →</a></p>
+                <p class="speech" data-speaker="Hồ Đặng Long Vũ" data-time="04:55 – 06:00" hidden>Từ giỏ hai cuốn, chọn mua không cần đăng nhập. Chuyển từ giao tận nơi sang nhận tại trường, phí giảm từ 25.000 đồng về 0. Sau SALE10, đơn còn 162.000 đồng. Chọn điểm và giờ, mô phỏng cọc thất bại để kiểm tra giỏ, rồi thành công với 48.600 đồng. Ghi lại mã đơn và mã nhận ngay. Mời Hồng Lãm trình bày việc tra cứu và quản trị.</p>
+                <script type="text/plain" class="lab-source" data-title="Phí giao và cọc 30%" data-web="checkout.html"
+                        data-lines="js/cart.js:102-108 js/cart.js:676-677" data-at="1 19"
+                        data-talk="priceOrder trừ SALE10 khỏi 180.000₫ và miễn phí nhận tại trường. Trong refreshTotals, Math.round làm tròn 30% của tổng 162.000₫ thành 48.600₫. Giao tận nơi cộng 25.000₫ trước khi tính cọc nên cọc tăng thêm 7.500₫."
+                        data-tip="Đặt lại web để nạp 2 cuốn và SALE10. Chọn Nhận tại trường. Đổi pickup thành false trong code: phí 25.000₫, cọc 56.100₫.">
+                    function priceOrder(subtotal, coupon, pickup = false) {
+                        const shippingFee = pickup || subtotal === 0 || subtotal >= CONFIG.FREE_SHIP_THRESHOLD ? 0 : CONFIG.SHIPPING_FEE;
+                        const discountAmount = coupon?.percent
+                            ? Math.round(subtotal * coupon.percent / 100)
+                            : Math.min(coupon?.fixed || 0, shippingFee);
+                        return { shippingFee, discountAmount, total: subtotal - discountAmount + shippingFee };
+                    }
+
+                    // Dữ liệu thử · hai cuốn và SALE10
+                    const CONFIG = {
+                        FREE_SHIP_THRESHOLD: 200000, SHIPPING_FEE: 25000,
+                        DEPOSIT_PERCENT: 30
+                    };
+                    const summary = { subtotal: 180000, coupon: { percent: 10 } };
+                    const pickup = true;
+                    const method = 'deposit';
+
+                    // Trích hàm refreshTotals
+                    const quote = priceOrder(summary.subtotal, summary.coupon, pickup);
+                    const paid = method === 'bank' ? quote.total : method === 'deposit' ? Math.max(1, Math.round(quote.total * CONFIG.DEPOSIT_PERCENT / 100)) : 0;
+                    console.log('Phí:', quote.shippingFee, '· Tổng:', quote.total);
+                    console.log('Cọc:', paid, '· Còn lại:', quote.total - paid);
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">04 · Tài khoản thử nghiệm</p>
+                <h2>Quên mật khẩu mà vẫn muốn giữ đơn?</h2>
+                <div class="split">
+                    <ol class="steps">
+                        <li><h3>Khôi phục mật khẩu khách mẫu</h3>Giữ giỏ hàng, đơn cũ và trạng thái khóa tài khoản.</li>
+                        <li><h3>Đổi sang mật khẩu mới</h3>Mã OTP mô phỏng có hiệu lực 90 giây. Gửi lại sẽ thay mã cũ.</li>
+                        <li><h3>Đặt lại toàn bộ cửa hàng</h3>Chỉ dùng khi cần làm lại demo. Phải xác nhận vì sẽ mất thay đổi cũ.</li>
+                    </ol>
+                    <figure>
+                        <div class="live-mount"></div>
+                        <figcaption>Bấm <b>Quên mật khẩu?</b> · <a href="login.html" data-lab>Giải thích OTP →</a></figcaption>
+                    </figure>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Hồng Lãm" data-time="06:00 – 06:40" hidden>Phân biệt hai nhu cầu: muốn quay về mật khẩu mẫu nhưng giữ đơn, hoặc muốn nạp lại toàn bộ cửa hàng. Chỉ mở hộp thoại để giới thiệu rồi đóng, không xóa dữ liệu khi đang demo. Phần Quên mật khẩu dùng OTP giả lập 90 giây, không gửi SMS. Đăng nhập vẫn nhận cả email và số điện thoại.</p>
+                <script type="text/plain" class="lab-source" data-title="Mã OTP và thời hạn" data-web="login.html"
+                        data-lines="js/auth.js:286-290" data-at="7"
+                        data-talk="Mỗi lần gửi lại, mã khác mã trước và có thể bắt đầu bằng số 0 nhờ padStart. Mã đi cùng tài khoản, 5 lượt thử và hạn 90 giây. Đồng hồ và mã đều ở trình duyệt nên đây chỉ là minh họa, không xác minh qua SMS."
+                        data-tip="Chọn Quên mật khẩu và nhập email khách mẫu. Chạy lại code để sinh mã riêng, thử đổi thời gian chờ sang 91 giây.">
+                    // Dữ liệu thử · không gửi tin nhắn
+                    const user = { id: 'usr-01' };
+                    const last = '123456';
+                    let challenge;
+
+                    // Trích hàm wirePasswordReset
+                    let code;
+                    do {
+                        code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+                    } while (code === last);
+                    challenge = { code, userId: user.id, expires: Date.now() + 90000, attempts: 5 };
+
+                    const waitSeconds = 15;
+                    const expired = Date.now() + waitSeconds * 1000 >= challenge.expires;
+                    console.log('OTP:', code, expired ? 'đã hết hạn' : 'còn hiệu lực');
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">04 · Tra cứu và nhận sách</p>
+                <h2>Mã đơn và mã nhận khác nhau thế nào?</h2>
+                <div class="split codes">
+                    <figure>
+                        <h3>DH-… &nbsp; Tra cứu đơn khách</h3>
+                        <div class="live-mount"></div>
+                        <figcaption><b>DH-DEMO-01</b> / <b>0900000012</b> · <a href="checkout.html?lookup=1" data-lab>Xem code →</a></figcaption>
+                    </figure>
+                    <figure>
+                        <h3>PK-… &nbsp; Nhận tại trường</h3>
+                        <img class="photo" src="../docs/minh-hoa/nhan-sach.jpg" alt="Đơn sẵn sàng nhận lúc 10 giờ tại sảnh A, mã nhận mẫu PK-FB8PSQ">
+                        <figcaption>Đưa mã cho nhân viên tại điểm hẹn.</figcaption>
+                    </figure>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Hồng Lãm" data-time="06:40 – 07:30" hidden>Mở Tra cứu đơn và thử sai số điện thoại trước, sau đó nhập đúng số điện thoại đã dùng và mã DH trên biên nhận. Chỉ đơn khách khớp mới hiển thị. Mã PK dùng cho nhân viên tại trường. Mã này không cần QR. Nhắc người xem: vì dữ liệu chỉ lưu cục bộ nên phải dùng lại đúng hồ sơ trình duyệt và địa chỉ đã đặt.</p>
+                <script type="text/plain" class="lab-source" data-title="Tra cứu và mã nhận sách" data-web="checkout.html?lookup=1"
+                        data-lines="js/storage.js:1191-1200"
+                        data-talk="Mã DH và số điện thoại dùng để tra cứu. Mã PK dùng tại quầy: generatePickupCode chọn sáu ký tự, loại các ký tự dễ nhầm và dùng Set để kiểm tra trùng với đơn hiện có. Chạy code không thay mã trên đơn."
+                        data-tip="Tra đơn DH-DEMO-01 với 0900000012. Mã PK trên đơn dùng để nhận sách, còn code bên trái tạo một mã mới mỗi lần chạy.">
+                    function generatePickupCode() {
+                        const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+                        const existing = new Set(getOrders().map(o => o.pickupCode));
+                        let code;
+                        do {
+                            const bytes = crypto.getRandomValues(new Uint8Array(6));
+                            code = 'PK-' + Array.from(bytes, n => alphabet[n % alphabet.length]).join('');
+                        } while (existing.has(code));
+                        return code;
+                    }
+
+                    // Dữ liệu thử · tránh trùng mã đang có
+                    function getOrders() {
+                        return [{ pickupCode: 'PK-FB8PSQ' }];
+                    }
+                    console.log('Mã nhận mới:', generatePickupCode());
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">04 · Quản lý đơn</p>
+                <h2>Khi nào đơn được ghi nhận đã giao?</h2>
+                <div class="split">
+                    <ol class="steps">
+                        <li><h3>Sẵn sàng nhận</h3><a href="admin.html#orders" data-lab>Mở đơn trong Admin →</a></li>
+                        <li><h3>Đối chiếu mã và thu đủ tiền</h3>Đơn 162.000₫ đã cọc 48.600₫. Chỉ thu phần còn lại một lần.</li>
+                        <li><h3>Nếu khách xin hủy sớm?</h3>Duyệt hủy để hoàn cọc và trả kho, hoặc từ chối kèm lý do.</li>
+                    </ol>
+                    <form class="paper" id="pickup" autocomplete="off">
+                        <p class="label">Thử giao sách · Đơn mẫu</p>
+                        <label for="pickupCode">Mã nhận trên phiếu: <b id="sampleCode">PK-FB8PSQ</b></label>
+                        <input id="pickupCode" type="text" placeholder="PK-XXXXXX" maxlength="9" spellcheck="false" autocapitalize="characters" aria-describedby="pickupResult" required>
+                        <p id="pickupResult" role="status">Thử nhập sai mã trước khi giao.</p>
+                        <div class="actions">
+                            <button type="submit" class="primary">Xác nhận thu 113.400₫</button>
+                            <button type="reset">Làm lại</button>
+                        </div>
+                    </form>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Hồng Lãm" data-time="07:30 – 08:35" hidden>Đăng nhập quản trị, lọc Khách vãng lai và chọn Sẵn sàng nhận. Bấm Đối chiếu mã nhận, thử nhập sai rồi nhập đúng mã PK vừa lưu. Xác nhận đã thu 113.400 đồng. Không được thu lại khi mở đơn đã hoàn tất. Với một đơn khác còn chờ hoặc đã xác nhận, Admin có thể duyệt yêu cầu hủy và hoàn cọc hoặc từ chối kèm lý do.</p>
+                <script type="text/plain" class="lab-source" data-title="Đối chiếu và thu tiền" data-web="admin.html#orders"
+                        data-lines="js/storage.js:1185-1189 js/admin.js:1340-1341 js/admin.js:1346-1354" data-at="1 14 16"
+                        data-talk="Đơn phải sẵn sàng nhận và mã phải khớp sau khi bỏ khoảng trắng, đổi sang chữ hoa. paymentSummary tính 162.000₫ trừ 48.600₫. Khi giao, hệ thống ghi đã thu thêm 113.400₫ và cập nhật số đã trả bằng tổng đơn."
+                        data-tip="Đăng nhập bằng Admin mẫu → Đơn hàng → DH-DEMO-01. Nhập PK-FB8PSQ để thu 113.400₫. Thử mã sai trong code trước.">
+                    function paymentSummary(order) {
+                        const recorded = Number(order.paidAmount ?? order.depositAmount) || 0;
+                        const paid = order.status === 'delivered' ? order.total : Math.min(order.total, Math.max(0, recorded));
+                        return { paid, balance: order.status === 'cancelled' ? 0 : order.total - paid };
+                    }
+
+                    // Dữ liệu thử · đơn đã cọc, đến quầy nhận
+                    const Storage = { paymentSummary };
+                    const target = { status: 'ready', deliveryMethod: 'pickup',
+                        pickupCode: 'PK-FB8PSQ', total: 162000, paidAmount: 48600 };
+                    function deliver(code) {
+                        const nextStatus = 'delivered';
+                        // Trích nhánh nhận tại trường
+                        if (target.status !== 'ready') return 'Đơn chưa sẵn sàng nhận.';
+                        if (!target.pickupCode || code.trim().toUpperCase() !== target.pickupCode) return 'Mã nhận sách không đúng.';
+                        const now = new Date().toISOString();
+                        if (nextStatus === 'delivered') {
+                            const { balance } = Storage.paymentSummary(target);
+                            if (target.deliveryMethod === 'pickup') target.collectedAtPickup = balance;
+                            else if (target.isGuest) target.collectedAtDelivery = balance;
+                            target.paidAmount = target.total;
+                            target.completedAt = now;
+                        }
+                        target.status = nextStatus;
+                        return 'Đã giao · Thu ' + target.collectedAtPickup + '₫';
+                    }
+                    console.log(deliver('PK-FB8PSQ'));
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">04 · Phản hồi</p>
+                <h2>Khảo sát khi đặt, đánh giá khi nhận</h2>
+                <div class="split">
+                    <div class="stack">
+                        <div>
+                            <h3>Sau khi đặt hàng</h3>
+                            <p>Chỉ hỏi về trải nghiệm mua. Khảo sát không ảnh hưởng đến điểm sách.</p>
+                        </div>
+                        <div>
+                            <h3>Sau khi nhận sách</h3>
+                            <p>Chấm 1–5 sao và nhận xét từng cuốn. Khi sửa, hệ thống cập nhật lượt cũ.</p>
+                        </div>
+                        <a href="checkout.html?lookup=1" data-lab>Tra đơn đã giao và gửi đánh giá →</a>
+                    </div>
+                    <div class="paper">
+                        <p class="label">Thử sửa lượt thứ tư</p>
+                        <div id="rating" role="group" aria-label="Số sao của lượt thứ tư">
+                            <button type="button" value="1" aria-label="1 sao">★</button>
+                            <button type="button" value="2" aria-label="2 sao">★</button>
+                            <button type="button" value="3" aria-label="3 sao">★</button>
+                            <button type="button" value="4" aria-label="4 sao" aria-pressed="true">★</button>
+                            <button type="button" value="5" aria-label="5 sao">★</button>
+                        </div>
+                        <div aria-live="polite">
+                            <strong class="amount" id="average">4,5 / 5</strong>
+                            <p id="formula">(5 + 4 + 5 + 4) ÷ 4</p>
+                        </div>
+                        <p class="line">Số lượt đánh giá <b>4</b></p>
+                    </div>
+                </div>
+                <p class="speech" data-speaker="Nguyễn Hồng Lãm" data-time="08:35 – 09:30" hidden>Sau checkout chỉ hỏi trải nghiệm. Sau khi đã nhận sách, khách tra cứu lại và có thể đánh giá từng sản phẩm bằng chữ. Mỗi đánh giá được nhận diện bằng mã đơn, mã sách và chủ đơn. Nội dung thay đổi sẽ đưa phản hồi về chưa xem. Trong Admin, nhấn Đánh dấu đã xem để giảm bộ đếm. Chuyển cho Nhật Anh đánh giá kết quả.</p>
+                <script type="text/plain" class="lab-source" data-title="Đánh giá sau khi nhận" data-web="checkout.html?lookup=1"
+                        data-lines="js/feedback.js:8-15 js/feedback.js:64-70" data-at="1 19"
+                        data-talk="eligible chỉ cho đánh giá sách thuộc đơn đã giao. identity ghép mã đơn, mã sách và người mua. findIndex tìm lại đúng lượt cũ nên sửa từ 4 xuống 2 sao không tạo lượt thứ hai. Khảo sát đặt hàng có mã sách bằng null."
+                        data-tip="Tra lại DH-DEMO-01 với 0900000012 sau khi giao ở bài 9. Sửa số sao rồi lưu. Thử đổi delivered thành ready trong code.">
+                    const identity = row => JSON.stringify([row.orderId, row.productId, row.userId]);
+
+                    function eligible(order, userId, productId) {
+                        if (!order || order.userId !== userId) return false;
+                        const owner = order.isGuest ? userId === null : !!userId;
+                        return owner && (productId === null ||
+                            (order.status === 'delivered' && order.items.some(i => i.productId === productId)));
+                    }
+
+                    // Dữ liệu thử · cùng đơn, sách và người mua
+                    const order = { status: 'delivered', userId: null, isGuest: true,
+                        items: [{ productId: 'prd-01' }] };
+                    const entry = { orderId: 'DH-DEMO-01', userId: null,
+                        productId: 'prd-01', rating: 2, comment: 'Nhiều bài tập.' };
+                    const { rating } = entry;
+                    const rows = [{ ...entry, rating: 4 }];
+                    function edit() {
+                        if (!eligible(order, null, entry.productId)) return;
+                        const index = rows.findIndex(row => identity(row) === identity(entry));
+                        if (index === -1) rows.push(entry);
+                        else {
+                            if (rows[index].rating === rating && rows[index].comment === entry.comment) return '';
+                            if (rows[index].sample) entry.sample = true;
+                            rows[index] = entry;
+                        }
+                    }
+                    edit();
+                    console.log('Số lượt:', rows.length, '· Điểm:', rows[0].rating);
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">05 · Dữ liệu và doanh thu</p>
+                <h2>Đã nhận cọc có tính là doanh thu?</h2>
+                <div class="split">
+                    <div class="stack">
+                        <div>
+                            <h3>Chỉ tính đơn đã giao</h3>
+                            <p>Khi nhận đủ tiền và giao sách, doanh thu tăng 162.000₫ một lần. Đơn hủy không được tính.</p>
+                        </div>
+                        <div>
+                            <h3>11 trang cửa hàng</h3>
+                            <p>Trang chủ và 10 trang con dùng chung các tệp CSS và JavaScript thuần.</p>
+                        </div>
+                        <div>
+                            <h3>Dữ liệu trong trình duyệt</h3>
+                            <p>localStorage lưu JSON và đường dẫn ảnh. Không lưu ảnh hay mã OTP.</p>
+                        </div>
+                    </div>
+                    <figure>
+                        <div class="live-mount"></div>
+                        <figcaption>Đăng nhập Admin mẫu · <a href="admin.html#dashboard" data-lab>Xem cách tính →</a></figcaption>
+                    </figure>
+                </div>
+                <p class="speech" data-speaker="Bùi Nhật Anh" data-time="09:30 – 10:10" hidden>Ứng dụng có một trang chủ và mười trang con. Danh mục chỉ lưu đường dẫn, không lưu ảnh base64. Dữ liệu mẫu mới bổ sung bằng phiên bản 6, không ghi đè giá hay tồn kho đã sửa. Ảnh dashboard được chụp ngay sau khi tạo đơn khách và trước khi giao. Chỉ khi hoàn tất, doanh thu mới tăng đủ giá trị đơn một lần.</p>
+                <script type="text/plain" class="lab-source" data-title="Doanh thu đã giao" data-web="admin.html#dashboard"
+                        data-lines="js/admin.js:330-331" data-at="9"
+                        data-talk="Dashboard dùng filter để giữ đơn đã giao, rồi reduce cộng tổng từng đơn. Đơn đang chờ nhận dù đã cọc vẫn chưa tính. Đổi ready thành delivered: doanh thu ví dụ tăng từ 105.000₫ lên 267.000₫ chứ không cộng cọc hai lần."
+                        data-tip="Vào Tổng quan trong Admin. Đổi ready thành delivered rồi chạy lại: doanh thu tăng cả giá trị đơn, không chỉ phần cọc.">
+                    // Dữ liệu thử · ba trạng thái khác nhau
+                    const orders = [
+                        { status: 'ready', total: 162000 },
+                        { status: 'delivered', total: 105000 },
+                        { status: 'cancelled', total: 75000 }
+                    ];
+
+                    // Trích hàm renderDashboard
+                    const validOrders = orders.filter(o => o.status === 'delivered');
+                    const totalRevenue = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+                    console.log('Đã giao:', validOrders.length, 'đơn');
+                    console.log('Doanh thu:', totalRevenue, 'đồng');
+                </script>
+            </section>
+
+            <section class="slide" hidden>
+                <p class="eyebrow">05 · Kiểm thử</p>
+                <h2>Điều gì xảy ra khi thao tác thất bại?</h2>
+                <div class="split">
+                    <div class="results">
+                        <strong>21/21</strong>
+                        <h3>nhóm kiểm thử cửa hàng đạt</h3>
+                        <p>Chrome headless · Mở tệp và chạy qua HTTP cục bộ.</p>
+                        <p>Trình duyệt đọc được cả 120 ảnh sản phẩm.</p>
+                    </div>
+                    <div class="stack">
+                        <div>
+                            <h3>Cọc lỗi hoặc hết thời gian</h3>
+                            <p>Không tạo đơn, không trừ tồn kho.</p>
+                        </div>
+                        <div>
+                            <h3>Mã nhận không khớp</h3>
+                            <p>Đơn vẫn ở trạng thái Sẵn sàng nhận.</p>
+                        </div>
+                        <div>
+                            <h3>Nếu duyệt hủy hai lần?</h3>
+                            <button type="button" data-reveal>Xem kết quả kiểm thử</button>
+                            <p class="frag">Chỉ hoàn cọc và trả kho một lần.</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="fine">Kiểm tra kích thước màn hình mô phỏng không thay thế thử nghiệm trên điện thoại thật.</p>
+                <p class="speech" data-speaker="Bùi Nhật Anh" data-time="10:10 – 11:00" hidden>Bộ kiểm thử chạy trong hồ sơ Chrome tạm, cả khi mở tệp và qua máy chủ HTTP cục bộ. Tất cả 21 nhóm đạt, gồm các tình huống sai mã, cọc thất bại, hết phiên, lỗi dung lượng và cập nhật đánh giá. Chrome đã giải mã được 120 ảnh. Kích thước màn hình là mô phỏng, không thay thế kiểm thử điện thoại thật.</p>
+                <script type="text/plain" class="lab-source" data-title="Kiểm thử số điện thoại" data-web="register.html"
+                        data-lines="js/validate.js:8-8 js/validate.js:24-33" data-at="1 3"
+                        data-talk="normalizePhone bỏ dấu cách, dấu chấm, gạch nối và đổi +84 đầu số thành 0. validatePhone kiểm tra đúng 10 chữ số bắt đầu bằng 0. Đây là kiểm tra định dạng, chưa xác minh quyền sở hữu số."
+                        data-tip="Đăng xuất nếu cần. Thử đăng ký bằng số thiếu chữ số. Sửa các ví dụ cuối đoạn để so sánh cách xử lý +84 và dấu cách.">
+                    const PHONE_REGEX = /^0\d{9}$/;
+
+                    function normalizePhone(value) {
+                        return String(value || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+                    }
+
+                    function validatePhone(value) {
+                        const cleaned = normalizePhone(value);
+                        if (!cleaned) return 'Vui lòng nhập số điện thoại.';
+                        if (!PHONE_REGEX.test(cleaned)) return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.';
+                        return '';
+                    }
+
+                    // Dữ liệu thử
+                    for (const phone of ['+84 900 000 012', '0900', '0900000012']) {
+                        console.log(phone, '→', validatePhone(phone) || normalizePhone(phone));
+                    }
+                </script>
+            </section>
+
+            <section class="slide dark" hidden>
+                <p class="eyebrow">05 · Kết luận và hỏi đáp</p>
+                <h2>Từ dự toán đến nhận sách</h2>
+                <div class="split">
+                    <div class="stack">
+                        <h3>Người mua biết cần mua gì, trả trước bao nhiêu và còn phải trả bao nhiêu.</h3>
+                        <p>Bản demo chỉ chạy trên trình duyệt. Để dùng thật, cần xác nhận dữ liệu học phần và xử lý tài khoản, tồn kho, thanh toán trên máy chủ.</p>
+                        <div>
+                            <h3>Cảm ơn thầy cô và các bạn!</h3>
+                            <p>Nhóm xin nhận câu hỏi.</p>
+                        </div>
+                        <div class="actions">
+                            <a href="../docs/tu-sach-hcmue.pptx" download>Tải PowerPoint ↓</a>
+                            <a href="../docs/tu-sach-hcmue.pdf" target="_blank" rel="noopener">Xem PDF ↗</a>
+                        </div>
+                    </div>
+                    <div class="covers" aria-hidden="true">
+                        <img src="../assets/images/catalog/prd-33.webp" alt="">
+                        <img src="../assets/images/catalog/prd-27.webp" alt="">
+                    </div>
+                </div>
+                <p class="speech" data-speaker="Bùi Nhật Anh" data-time="11:00 – 11:30" hidden>Nhóm đã minh họa trọn quá trình dự toán, chọn sách, đặt cọc, nhận sách và phản hồi. Đây là bản frontend, chưa thể thu tiền hay bảo vệ dữ liệu thật. Bước tiếp theo là kiểm chứng dữ liệu học phần với nhà trường và chuyển nghiệp vụ quan trọng sang máy chủ. Em cảm ơn thầy cô và các bạn, nhóm xin nhận câu hỏi.</p>
+                <script type="text/plain" class="lab-source" data-title="Hỏi đáp: giá khuyến mãi" data-web="product.html?id=prd-01"
+                        data-lines="js/storage.js:1092-1097"
+                        data-talk="getEffectivePrice chỉ chấp nhận giá giảm lớn hơn 0 và thấp hơn giá bìa. Nếu nhập 150.000₫ cho sách giá bìa 120.000₫, hệ thống vẫn lấy 120.000₫. Cùng hàm này được dùng khi hiển thị và tính tiền."
+                        data-tip="Vì sao Toán rời rạc có giá 105.000₫ thay vì 120.000₫? Thử giá giảm cao hơn giá bìa hoặc bằng 0.">
+                    function getEffectivePrice(product) {
+                        if (!product) return 0;
+                        const sale = Number(product.salePrice);
+                        const price = Number(product.price) || 0;
+                        return sale > 0 && sale < price ? sale : price;
+                    }
+
+                    // Dữ liệu thử
+                    const book = { price: 120000, salePrice: 105000 };
+                    console.log('Giá phải trả:', getEffectivePrice(book), 'đồng');
+                </script>
+            </section>
+        </div>
+    </main>
+
+    <section id="lab" aria-label="Thực hành code và cửa hàng" data-view="both" tabindex="-1" hidden>
+        <header class="lab-head">
+            <select id="labSelect" aria-label="Chọn bài thực hành"></select>
+            <p id="labTip"></p>
+            <div class="lab-views" role="group" aria-label="Bố cục thực hành">
+                <button type="button" value="code" aria-pressed="false">Code</button>
+                <button type="button" value="both" aria-pressed="true">Cả hai</button>
+                <button type="button" value="web" aria-pressed="false">Web</button>
+            </div>
+            <button type="button" id="closeLab" aria-label="Về slide" title="Về slide (Esc)">×</button>
+        </header>
+        <div class="lab-body">
+            <section class="lab-code" aria-label="Mã nguồn và kết quả">
+                <div class="lab-tools">
+                    <button type="button" id="sourceBtn" aria-pressed="true">Code dự án</button>
+                    <button type="button" id="htmlBtn" aria-pressed="false">HTML trực tiếp</button>
+                    <button type="button" id="smaller" aria-label="Giảm cỡ chữ code">A−</button>
+                    <button type="button" id="larger" aria-label="Tăng cỡ chữ code">A+</button>
+                    <button type="button" id="copyCode">Sao chép</button>
+                </div>
+                <div id="labFile" role="group" aria-label="Bấm tên tệp để tô sáng đoạn trích"></div>
+                <pre id="labCode" tabindex="0" aria-label="Đoạn trích và dữ liệu thử"></pre>
+                <textarea id="labInput" aria-label="Chỉnh sửa code mẫu" maxlength="12000" spellcheck="false" autocorrect="off" autocapitalize="off" hidden></textarea>
+                <div id="htmlEditor" hidden>
+                    <pre id="htmlPaint" aria-hidden="true"></pre>
+                    <textarea id="htmlInput" aria-label="Sửa HTML nút trên web" maxlength="700" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off"></textarea>
+                </div>
+                <div class="lab-tools">
+                    <button type="button" id="editCode">Sửa code</button>
+                    <button type="button" id="resetCode">Mã gốc</button>
+                    <button type="button" id="runCode" title="Chạy ví dụ (Ctrl + Enter)">▶ Chạy</button>
+                </div>
+                <div class="lab-output">
+                    <p id="htmlStatus" role="status" hidden></p>
+                    <p id="labCaption">Kết quả chạy riêng <span>· Không sửa web bên cạnh</span></p>
+                    <pre id="labResult" role="status" tabindex="0"></pre>
+                    <iframe id="labPreview" title="Kết quả HTML và CSS" sandbox hidden></iframe>
+                </div>
+            </section>
+            <section class="lab-site" aria-label="Cửa hàng thực hành">
+                <div class="lab-tools">
+                    <select id="labRoute" aria-label="Mở trang trong khung web">
+                        <option value="">Đi tới trang…</option>
+                        <option value="../index.html">Trang chủ</option>
+                        <option value="shop.html">Cửa hàng</option>
+                        <option value="product.html?id=prd-01">Toán rời rạc</option>
+                        <option value="semester.html">Tủ sách học kỳ</option>
+                        <option value="cart.html">Giỏ hàng</option>
+                        <option value="checkout.html">Thanh toán</option>
+                        <option value="checkout.html?lookup=1">Tra cứu đơn khách</option>
+                        <option value="login.html">Đăng nhập</option>
+                        <option value="register.html">Đăng ký</option>
+                        <option value="account.html#orders">Đơn của tôi</option>
+                        <option value="admin.html#orders">Quản lý đơn</option>
+                        <option value="admin.html#dashboard">Doanh thu</option>
+                    </select>
+                    <select id="labWidth" aria-label="Độ rộng web">
+                        <option value="0">Tự co</option>
+                        <option value="375">375 px</option>
+                        <option value="768">768 px</option>
+                        <option value="1024">1024 px</option>
+                        <option value="1280">1280 px</option>
+                        <option value="fit">Vừa khung</option>
+                    </select>
+                    <button type="button" id="resetWeb" title="Nạp lại bộ dữ liệu thực hành">Đặt lại web</button>
+                </div>
+                <div id="labWindow">
+                    <iframe id="labWeb" title="Website Tủ sách HCMUE dùng dữ liệu thực hành" name="hcmue-slide-web"></iframe>
+                </div>
+                <p class="lab-foot"><b id="webSize"></b> · Dữ liệu riêng trong thẻ này. Chỉ nhập thông tin mẫu.</p>
+            </section>
+        </div>
+    </section>
+    <noscript>Cần bật JavaScript để trình chiếu. <a href="../docs/tu-sach-hcmue.pdf">Xem bản PDF</a></noscript>
+    <aside id="notes" aria-label="Ghi chú người nói" hidden>
+        <div>
+            <strong id="speaker"></strong>
+            <span id="timing"></span>
+            <div class="actions">
+                <button type="button" id="timerBtn">Bắt đầu</button>
+                <span id="timer" role="timer">11:30</span>
+                <button type="button" id="resetTimer" aria-label="Đặt lại đồng hồ" title="Đặt lại đồng hồ">↺</button>
+            </div>
+        </div>
+        <p id="speech"></p>
+    </aside>
+    <p id="screenNotice" role="status"></p>
+    <progress id="progress" value="1" max="13" aria-label="Tiến độ bài trình chiếu"></progress>
+    <nav id="bar" aria-label="Điều khiển trình chiếu">
+        <div>
+            <a href="../index.html" id="exit" aria-label="Về trang chủ" title="Về trang chủ">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></svg>
+                <span>Trang chủ</span>
+            </a>
+            <button type="button" id="labBtn" title="Code và web (C)" aria-label="Thực hành code và web" aria-controls="lab" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 3l-4 18"/></svg>
+                <span>Thực hành</span>
+            </button>
+            <span id="chapter"></span>
+        </div>
+        <div>
+            <button type="button" id="prevBtn" aria-label="Lùi lại" title="Lùi lại (←)">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+            </button>
+            <span role="status"><b id="count">1 / 13</b><span id="currentTitle" class="sr-only"></span></span>
+            <button type="button" id="nextBtn" aria-label="Tiếp theo" title="Tiếp theo (→)">
+                <span id="step" hidden>Hiện ý</span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+            </button>
+        </div>
+        <div>
+            <button type="button" id="tocBtn" title="Mục lục (M)" aria-label="Mục lục" aria-haspopup="dialog" aria-controls="toc">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>
+                <span>Mục lục</span>
+            </button>
+            <button type="button" id="notesBtn" title="Ghi chú người nói (N)" aria-label="Ghi chú người nói" aria-controls="notes" aria-expanded="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h16v13l-5 5H4zM15 21v-5h5M8 8h8m-8 4h6"/></svg>
+                <span>Ghi chú</span>
+            </button>
+            <button type="button" id="fsBtn" title="Toàn màn hình (F)" aria-label="Toàn màn hình" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+            </button>
+            <button type="button" id="helpBtn" title="Cách trình chiếu (?)" aria-label="Cách trình chiếu" aria-haspopup="dialog" aria-controls="help">?</button>
+        </div>
+    </nav>
+
+    <dialog id="toc" aria-labelledby="tocTitle">
+        <header>
+            <h2 id="tocTitle">Mục lục</h2>
+            <form method="dialog"><button aria-label="Đóng mục lục">×</button></form>
+        </header>
+        <ol></ol>
+    </dialog>
+    <dialog id="help" aria-labelledby="helpTitle">
+        <header>
+            <h2 id="helpTitle">Cách trình chiếu</h2>
+            <form method="dialog"><button aria-label="Đóng hướng dẫn">×</button></form>
+        </header>
+        <dl>
+            <dt>→ / Space / PgDn</dt><dd>Hiện ý hoặc sang trang sau</dd>
+            <dt>← / PgUp</dt><dd>Lùi một ý hoặc một trang</dd>
+            <dt>Shift + →</dt><dd>Sang trang sau và hiện hết ý</dd>
+            <dt>Home / End</dt><dd>Trang đầu / cuối</dd>
+            <dt>C</dt><dd>Thực hành với code và web ngay trên slide</dd>
+            <dt>Ctrl + Enter</dt><dd>Chạy code đang sửa</dd>
+            <dt>M</dt><dd>Mục lục</dd>
+            <dt>N</dt><dd>Ghi chú hoặc lời giải thích code khi thực hành, kèm đồng hồ 11 phút 30 giây</dd>
+            <dt>F</dt><dd>Bật / tắt toàn màn hình nếu trình duyệt hỗ trợ</dd>
+            <dt>? / Esc</dt><dd>Mở hướng dẫn / đóng bảng</dd>
+        </dl>
+        <p>Vuốt ngang để chuyển trang. Khi nhập liệu, bấm ra ngoài ô để dùng phím tắt.</p>
+        <p>Trên slide 2, 7, 8 và 11, bạn có thể bấm và nhập ngay trong web. Phím C mở khung lớn. Chọn HTML trực tiếp để đổi chữ, kiểu và màu của nút thật, hoặc Code dự án để tô sáng và chạy đoạn trích riêng.</p>
+        <p>Dữ liệu thực hành tách khỏi cửa hàng. Liên kết → mở web ngay trên slide. Bản PDF ↗ mở trong thẻ mới.</p>
+    </dialog>
+</body>
+</html>

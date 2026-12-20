@@ -24,7 +24,7 @@
                 <div>
                     <p style="font-size:0.84rem;font-weight:700;color:var(--cat-1);margin-bottom:6px;">Sổ tay bạn đọc HCMUE</p>
                     <h2 style="font-size:1.55rem;margin-bottom:10px;">Tủ sách HCMUE — Sổ tay giảng đường</h2>
-                    <p style="color:var(--ink-soft);">Đăng nhập để giữ giỏ hàng, thanh toán nhanh giáo trình và theo dõi trạng thái từng đơn hàng trên sổ tay bạn đọc.</p>
+                    <p style="color:var(--ink-soft);">Đăng nhập để theo dõi đơn và chọn thanh toán khi nhận. Bạn cũng có thể đặt hàng không cần tài khoản với khoản cọc mô phỏng 30%.</p>
                 </div>
 
                 <img src="../assets/doodles/mascot.svg" alt="Linh vật cuốn sách đeo kính của Tủ sách HCMUE" width="118" height="118">
@@ -38,8 +38,8 @@
 
                 <form id="login-form" class="auth-form" novalidate>
                     <div class="form-group">
-                        <label class="field-label" for="login-email">Email <span class="req-star">*</span></label>
-                        <input class="field-input" id="login-email" name="email" type="email" autocomplete="email" required placeholder="sinhvien@hcmue.edu.vn" aria-describedby="login-email-error">
+                        <label class="field-label" for="login-email">Email hoặc số điện thoại <span class="req-star">*</span></label>
+                        <input class="field-input" id="login-email" name="email" type="text" autocomplete="username" required placeholder="Email hoặc số điện thoại" aria-describedby="login-email-error">
                         <p class="field-error" id="login-email-error" aria-live="polite"></p>
                     </div>
 
@@ -60,16 +60,48 @@
                     <button type="submit" class="btn btn-accent btn-block">Đăng nhập</button>
                 </form>
 
+                <button type="button" id="forgot-password" class="btn btn-ghost btn-sm" aria-haspopup="dialog">Quên mật khẩu?</button>
                 <div class="demo-hint-box" aria-label="Tài khoản thử nghiệm">
                     <p><strong>Tài khoản thử nghiệm:</strong></p>
                     <p>Admin: <code>5aeon1tank@hcmue.edu.vn</code> / <code>hcmue.edu.vn</code></p>
                     <p>Khách mẫu: <code>thungoc@hcmue.edu.vn</code> / <code>user@1503</code></p>
+                    <button type="button" class="btn btn-secondary btn-sm" id="reset-demo-data" aria-haspopup="dialog">Khôi phục dữ liệu mẫu</button>
                 </div>
+
+                <p class="auth-policies"><a href="policies.html#terms" target="_blank" rel="noopener">Điều khoản sử dụng</a> · <a href="policies.html#privacy" target="_blank" rel="noopener">Chính sách bảo mật</a></p>
 
                 <p class="auth-switch">Chưa có tài khoản? <a href="register.html" id="link-to-register">Đăng ký ngay</a></p>
             </section>
         </div>
     </main>
+
+    <dialog class="sketch-panel" id="reset-dialog" aria-labelledby="reset-heading">
+        <div class="sketch-panel-head">
+            <h2 id="reset-heading">Đặt lại mật khẩu mẫu</h2>
+            <button type="button" class="modal-close" id="close-reset" aria-label="Đóng">✕</button>
+        </div>
+        <form id="reset-form" class="auth-form" novalidate>
+            <p>Chỉ dành cho tài khoản khách mẫu. Mã được hiển thị tại đây, không gửi SMS thật.</p>
+            <label class="field-label">Email hoặc số điện thoại
+                <input class="field-input" id="reset-identifier" autocomplete="username" autofocus required>
+            </label>
+            <button type="button" class="btn btn-secondary" id="send-otp">Tạo mã xác minh</button>
+            <p class="demo-hint-box" id="otp-hint" role="status" hidden></p>
+            <div id="reset-fields" class="auth-form" hidden>
+                <label class="field-label">Mã xác minh
+                    <input class="field-input" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+                </label>
+                <label class="field-label">Mật khẩu mới (tối thiểu 6 ký tự)
+                    <input class="field-input" id="reset-password" type="password" autocomplete="new-password" required>
+                </label>
+                <label class="field-label">Nhập lại mật khẩu
+                    <input class="field-input" id="reset-confirm" type="password" autocomplete="new-password" required>
+                </label>
+                <button class="btn btn-accent" type="submit">Đặt lại mật khẩu</button>
+            </div>
+            <p id="reset-error" class="field-error" role="alert"></p>
+        </form>
+    </dialog>
 
     <footer id="site-footer"></footer>
 </body>

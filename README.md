@@ -1,98 +1,98 @@
 # Tủ sách HCMUE
 
-Tủ sách HCMUE là website bán giáo trình đại học, tài liệu chuyên ngành và sổ tay phác thảo cho sinh viên Trường Đại học Sư phạm TP.HCM (học phần `COMP1802`, Khoa Công nghệ Thông tin). Toàn bộ giao diện và nghiệp vụ chạy bằng HTML, CSS và JavaScript thuần ngay trên trình duyệt, lưu dữ liệu vào `localStorage` mà không cần máy chủ backend.
+Website mua giáo trình và văn phòng phẩm dành cho sinh viên Trường Đại học Sư phạm TP.HCM, học phần **COMP1802**. Ứng dụng dùng HTML, CSS và JavaScript thuần. Dữ liệu chỉ nằm trong trình duyệt, không cần cài gói hay biên dịch.
 
-Tài liệu giải thích chi tiết từng hàm và thuật toán nằm trong [TECHNICAL_REPORT.md](TECHNICAL_REPORT.md).
+![Bốn sản phẩm trên trang chủ Tủ sách HCMUE](docs/minh-hoa/trang-chu.jpg)
 
-## Phạm vi chức năng
+## Chạy thử
 
-Trang chủ tại [`index.html`](index.html) hiển thị dải sản phẩm bán chạy nhất ở đầu trang dưới dạng thanh trượt ngang kiểu Shopee có mũi tên trái phải, hỗ trợ kéo chuột và vuốt cảm ứng. Bên dưới là danh sách cửa hàng tự trộn sản phẩm từ 5 chuyên ngành, kèm thanh lọc nhanh theo danh mục và nút Xem thêm dẫn sang [`pages/shop.html`](pages/shop.html).
+Từ thư mục có `index.html`, chạy:
 
-Trang cửa hàng và chi tiết sản phẩm tại [`pages/shop.html`](pages/shop.html) và [`pages/product.html`](pages/product.html) hỗ trợ tìm kiếm tiếng Việt không dấu, sửa một lỗi gõ trên mỗi từ, lọc theo danh mục và khoảng giá, sắp xếp theo giá hoặc tên, phân trang 8 sản phẩm mỗi trang và đồng bộ trạng thái bộ lọc lên URL. Trang chi tiết cho phép đổi ảnh xem trước trong thư viện ảnh, chọn số lượng theo tồn kho, thêm vào giỏ hoặc mua ngay, và gợi ý tối đa 4 sản phẩm liên quan.
-
-Luồng giỏ hàng, thanh toán và tài khoản gồm [`pages/cart.html`](pages/cart.html), [`pages/checkout.html`](pages/checkout.html), [`pages/login.html`](pages/login.html), [`pages/register.html`](pages/register.html) và [`pages/account.html`](pages/account.html). Hệ thống kiểm tra hợp lệ từng ô nhập liệu, tự miễn phí giao hàng từ `200.000₫`, tính giảm giá theo mã (`SALE10`, `HCMUE10`, `FREESHIP`), chặn truy cập trang thanh toán hoặc tài khoản khi chưa đăng nhập, trừ tồn kho khi đặt đơn và cho phép theo dõi trạng thái xử lý đơn hàng.
-
-Trang quản trị tại [`pages/admin.html`](pages/admin.html) gồm 5 mục: tổng quan kèm biểu đồ cột SVG doanh thu 7 ngày gần nhất, quản lý sản phẩm (thêm, sửa, xóa, xem trước ảnh), quản lý danh mục kèm chọn màu gouache, cập nhật trạng thái đơn hàng đồng bộ ngay sang tài khoản khách hàng, và khóa hoặc mở khóa tài khoản người dùng. Giao diện trên toàn trang có chế độ sáng và chế độ tối (Night Sketchbook) lưu trong `localStorage`.
-
-## Hướng dẫn chạy và tài khoản thử nghiệm
-
-Tải hoặc clone mã nguồn về máy, giữ nguyên cấu trúc thư mục và mở trực tiếp [`index.html`](index.html) bằng Chrome hoặc Edge, hoặc phục vụ qua một máy chủ tĩnh bất kỳ. Website không cần cài gói phụ thuộc hay bước biên dịch.
-
-| Vai trò | Email | Mật khẩu |
-| --- | --- | --- |
-| Quản trị viên (Admin) | `5aeon1tank@hcmue.edu.vn` | `hcmue.edu.vn` |
-| Khách hàng mẫu | `thungoc@hcmue.edu.vn` | `user@1503` |
-
-Ba mã giảm giá thử nghiệm trong giỏ hàng gồm `SALE10` (giảm 10% giá trị đơn), `HCMUE10` (giảm 10% giá trị đơn) và `FREESHIP` (giảm tối đa `25.000₫` phí vận chuyển). Đơn hàng từ `200.000₫` tự động miễn phí giao hàng.
-
-## Cấu trúc thư mục
-
-```text
-5aeon1tank/
-├── index.html                  # Trang chủ (Bán chạy nhất + Danh sách cửa hàng)
-├── README.md                   # Tổng quan dự án
-├── TECHNICAL_REPORT.md         # Báo cáo kỹ thuật và giải thích mã nguồn
-├── .gitignore
-├── pages/
-│   ├── shop.html               # Cửa hàng (tìm kiếm, lọc, sắp xếp, phân trang)
-│   ├── product.html            # Chi tiết sản phẩm và thư viện ảnh
-│   ├── cart.html               # Giỏ hàng và áp dụng mã giảm giá
-│   ├── checkout.html           # Thông tin giao hàng và đặt hàng
-│   ├── login.html              # Đăng nhập khách hàng và quản trị viên
-│   ├── register.html           # Đăng ký tài khoản mới
-│   ├── account.html            # Hồ sơ, đổi mật khẩu và lịch sử đơn hàng
-│   └── admin.html              # Bảng điều khiển quản trị 5 mục
-├── css/
-│   ├── base.css                # Biến màu sáng/tối, font chữ và reset
-│   ├── components.css          # Header, Footer, thẻ Polaroid, Modal, Toast và layout các trang
-│   ├── home.css                # Giao diện carousel và danh sách cửa hàng ở trang chủ
-│   └── admin.css               # Bố cục trang quản trị
-├── js/
-│   ├── config.js               # Hằng số cấu hình và helper điều giải đường dẫn
-│   ├── storage.js              # Khởi tạo dữ liệu mẫu và thao tác localStorage
-│   ├── validate.js             # Kiểm tra dữ liệu biểu mẫu và báo lỗi từng ô
-│   ├── ui.js                   # Header, Footer, thẻ SP, Toast, Modal, Dark Mode, tìm kiếm
-│   ├── auth.js                 # Đăng ký, đăng nhập, bảo vệ trang và hồ sơ
-│   ├── cart.js                 # Giỏ hàng, mã giảm giá và tạo đơn hàng
-│   ├── home.js                 # Logic carousel và lọc nhanh ở trang chủ
-│   ├── products.js             # Tìm kiếm, lọc URL, phân trang và chi tiết sản phẩm
-│   └── admin.js                # Tổng quan KPI, biểu đồ SVG 7 ngày và CRUD quản trị
-└── assets/
-    ├── doodles/                # Hình minh họa SVG dùng cho trạng thái trống và khung đăng nhập
-    └── images/                 # Logo trường/khoa, ảnh bìa thật và ảnh SVG giữ chỗ
+```powershell
+python -m http.server 8000 --bind 127.0.0.1
 ```
 
-## Kiến trúc và điểm kỹ thuật chính
+Mở [http://127.0.0.1:8000/](http://127.0.0.1:8000/). Có thể mở trực tiếp [index.html](index.html) trong Chrome. Khi báo cáo nên dùng một địa chỉ, một cổng và một hồ sơ trình duyệt từ đầu đến cuối: dữ liệu giữa `file://`, `localhost` và `127.0.0.1` không dùng chung. Dừng máy chủ bằng `Ctrl+C`.
 
-Mã JavaScript tổ chức theo từng hàm tự gọi (IIFE) gắn lên không gian tên chung `window.SketchShop` và nạp qua thuộc tính `defer` theo đúng thứ tự phụ thuộc: `config.js`, `storage.js`, `validate.js`, `ui.js`, `auth.js`, `cart.js`, rồi tới script riêng của từng trang.
+**Đây là mô phỏng frontend.** Không chuyển tiền thật, không nhập mật khẩu hay thông tin cá nhân thật. OTP, cọc, thu phần còn lại và hoàn tiền đều được mô phỏng. Không có SMS, cổng thanh toán hoặc máy chủ xác thực.
 
-Vì `index.html` nằm ở thư mục gốc còn 8 trang con nằm trong `pages/`, tệp `js/config.js` cung cấp hai hàm `CONFIG.assetUrl()` và `CONFIG.pageUrl()` dựa trên biến `IN_PAGES`. Dữ liệu trong `localStorage` luôn lưu đường dẫn chuẩn tính từ gốc như `assets/images/book1.png`, rồi các hàm render tự đổi thành `../assets/...` hoặc `../index.html` khi người dùng mở trang trong `pages/`. Cách này giúp trang chạy đồng nhất cả khi mở qua `file://` lẫn khi triển khai lên GitHub Pages.
+## Thuyết trình ngay trên web
 
-Trạng thái ứng dụng lưu trong các khóa `localStorage` (`categories`, `products`, `users`, `orders`, `cart`, `currentUser`, `sketch_theme`, `sketch_seeded_v1`). Lần đầu mở trang, `Storage.initStorage()` nạp sẵn 5 danh mục, 20 sản phẩm, 3 tài khoản mẫu và 6 đơn hàng trải đều trong 7 ngày gần nhất để biểu đồ quản trị có số liệu ngay. Khi mở nhiều tab cùng lúc, sự kiện `storage` trên `window` tự động đồng bộ lại số lượng giỏ hàng, danh sách sản phẩm và trạng thái đơn hàng.
+Ở trang chủ, chọn **Thuyết trình** cạnh **Xem tất cả**, hoặc mở [32 slide báo cáo đồ án](pages/thuyet-trinh.html): bìa, luồng mua hàng, **danh mục toàn bộ tính năng theo 5 tầng** (chi tiết giao diện → thành phần → trang → nghiệp vụ → nền tảng), **10 slide giải thích mã nguồn** (từng đoạn code thật đánh số dòng kèm lời giải thích, và bảng nói rõ phần nào dùng AI) slide giới thiệu thành viên và lời cảm ơn, có nhúng chính website để demo trực tiếp và đồng hồ 20 phút. Kịch bản đọc từng slide, chia đều 4 phút cho 5 người: [internal/KICH_BAN_20_PHUT.md](internal/KICH_BAN_20_PHUT.md). Liên kết ở chân trang cũng mở bài trình chiếu.
 
-Tìm kiếm sản phẩm hoạt động ngay trên trình duyệt mà không gọi API. Hàm `UI.normalizeWords()` bỏ dấu tiếng Việt theo chuẩn Unicode NFD và chuyển `đ` sang `d`, sau đó `UI.scoreTextQuery()` và `oneEdit()` xếp hạng ưu tiên trùng nguyên từ, trùng đầu từ, rồi đến sai khác tối đa 1 thao tác sửa (thêm, xóa, thay thế hoặc đảo hai ký tự kề nhau).
+Bản cũ [13 slide có khung thực hành code](pages/slide.html) vẫn giữ nguyên, dùng khi cần vừa trình bày code vừa thao tác trên cửa hàng. Cả hai bản đều trình chiếu ngoại tuyến, không cần PowerPoint.
 
-Giao diện áp dụng bảng màu kiểu sổ phác thảo qua biến CSS trong `css/base.css`. Một đoạn script ngắn đặt ở đầu thẻ `<head>` đọc `localStorage.getItem('sketch_theme')` và gắn thuộc tính `data-theme="dark"` trước khi trình duyệt nạp CSS, tránh nháy màn hình trắng khi đang bật chế độ tối. Các quy tắc responsive giữ bố cục không bị tràn ngang ở các mốc `1440px`, `768px` và `375px`.
+- Dùng **← / →**, **Space** hoặc vuốt ngang. **M** mở mục lục, **N** mở ghi chú và đồng hồ 11 phút 30 giây, **F** bật toàn màn hình, **?** xem phím tắt. Ghi chú hiện cùng màn hình với slide.
+- Thử [đổi ảnh](pages/slide.html#3), [dự toán](pages/slide.html#4), [đổi cách nhận](pages/slide.html#6), [đối chiếu mã](pages/slide.html#9) và [sửa điểm](pages/slide.html#10). Ví dụ trên slide không ghi vào giỏ, đơn hàng hay phản hồi.
+- Liên kết → mở đúng trang trong khung thực hành. Bản PDF ↗ mở thẻ mới. Dùng **Trang chủ** để quay về cửa hàng. Mở [bản hiện sẵn đáp án](pages/slide.html?all) khi ôn tập.
 
-## Kiểm thử
+### Vừa trình bày code vừa thao tác
 
-Khi mở website bằng trình duyệt, có thể kiểm tra nhanh các luồng chính theo các ca sau:
+Bấm **Thực hành** hoặc **C** trên bất kỳ slide nào. Mỗi bài có một đoạn code chạy được và một trang của chính website. Chọn **Code / Cả hai / Web** để phóng to phần cần trình bày. Bấm **N** để xem lời giải thích code của người đang nói.
 
-| Ca kiểm thử | Thao tác | Kết quả mong đợi |
+1. Mở [bài 6 · Phí giao và cọc 30%](pages/slide.html?lab=1#6). Bấm `js/cart.js:676–677` để tô sáng phép tính cọc. Trong khung web, chọn **Nhận tại trường**: tiền cọc giảm từ 56.100₫ xuống 48.600₫.
+2. Chọn **Sửa code**, thay `180000` bằng `100000`, bấm **Chạy** hoặc **Ctrl + Enter**. Kết quả riêng là 27.000₫; đơn trên web không đổi. **Mã gốc** khôi phục ví dụ. Bản nháp chỉ giữ đến lúc tải lại trang.
+3. Để thử giao đơn sẵn có, vào [bài 8](pages/slide.html?lab=1#8), tra `DH-DEMO-01` với số `0900000012`. Sang bài 9, đăng nhập Admin mẫu, mở đơn đó, thử mã sai rồi nhập `PK-FB8PSQ`. Sang bài 10, tra lại để đánh giá và sửa số sao. Nếu tự đặt đơn ở bài 6, dùng mã và số điện thoại của đơn vừa đặt.
+
+Chuyển bài trong **cùng thẻ** để giữ phiên. Khung web dùng `sessionStorage` với tiền tố `sketch_lab_v1:`, tách khỏi `localStorage` của cửa hàng. **Đặt lại web** nạp lại dữ liệu thực hành sau khi xác nhận, gồm giỏ hai cuốn với SALE10 (riêng bài 5 chỉ có Đại số). Không đặt lại giữa lúc đặt và giao đơn. Bấm **Về slide** để trở lại đúng trang đang nói.
+
+## Đăng nhập và khôi phục
+
+| Vai trò | Tài khoản / mật khẩu mẫu |
+| --- | --- |
+| Admin | `5aeon1tank@hcmue.edu.vn` / `hcmue.edu.vn` |
+| Khách mẫu | `thungoc@hcmue.edu.vn` / `user@1503` |
+| Khách vãng lai | Không cần tài khoản. Đặt cọc mô phỏng **30% tổng đơn**. |
+
+- Nếu chỉ quên mật khẩu khách mẫu: [Đăng nhập](pages/login.html) → **Khôi phục dữ liệu mẫu** → **Khôi phục mật khẩu khách mẫu**. Mật khẩu về `user@1503`; đơn hàng, giỏ, trạng thái khóa và tài khoản khác không đổi.
+- Chọn **Đặt lại toàn bộ cửa hàng…** chỉ khi muốn bắt đầu lại. Phải xác nhận lần nữa. Thao tác xóa thay đổi cục bộ của cửa hàng, gồm tài khoản tự đăng ký, đơn, giỏ, dự toán và phản hồi, rồi nạp bộ mẫu. Chủ đề và khóa ngoài ứng dụng được giữ.
+- [Đăng ký](pages/register.html) cần họ tên, email, số điện thoại, mật khẩu và xác nhận. Có thể đăng nhập bằng email hoặc số điện thoại. **Quên mật khẩu?** cấp mã thử nghiệm 6 chữ số cho tài khoản khách mẫu; hết hạn sau 90 giây, gửi lại sẽ vô hiệu mã cũ. Xem [điều khoản và chính sách](pages/policies.html).
+
+## Dữ liệu mẫu
+
+| Danh mục | Sản phẩm | Ảnh sản phẩm | Học phần | Đơn | Phản hồi |
+| --- | --- | --- | --- | --- | --- |
+| 5 | 40 (8 mỗi nhóm) | 120 (3 mỗi sản phẩm) | 18 thuộc 6 ngành | 22 | 44 đánh giá + 4 khảo sát |
+
+Bộ mẫu có 3 tài khoản khách và 4 phản hồi chưa xem. Mỗi sản phẩm có ảnh chính, minh họa góc học tập và phiếu thông tin. Ảnh gốc lấy từ cây `cuu-ho`; 18 bìa minh họa mới ở [catalog](assets/images/catalog), các ảnh bổ sung ở [gallery](assets/images/gallery). Không lưu ảnh hay base64 vào `localStorage`. Phản hồi tạo sẵn được đánh dấu **mẫu**, không phải ý kiến khách hàng thật.
+
+## Demo nhanh và kiểm tra thủ công
+
+| Thử | Thao tác | Kết quả cần thấy |
 | --- | --- | --- |
-| Tìm kiếm không dấu | Gõ `dai so` trên thanh tìm kiếm hoặc `pages/shop.html` | Hiển thị `Giáo trình Đại số sơ cấp` |
-| Tìm kiếm sai một ký tự | Gõ `toasn` | Hiển thị `Giáo trình Toán rời rạc` |
-| Carousel bán chạy | Nhấn nút mũi tên phải, mũi tên trái hoặc kéo chuột ngang | Danh sách trượt mượt, hai nút mũi tên tự khóa ở hai đầu |
-| Bảo vệ trang đăng nhập | Truy cập `pages/checkout.html` khi chưa đăng nhập | Tự chuyển về `pages/login.html?redirect=checkout.html` |
-| Mã giảm giá và miễn phí ship | Thêm 2 cuốn `prd-01` vào giỏ, áp dụng mã `SALE10` | Giảm 10% tạm tính và tính lại tổng cộng |
-| Đồng bộ trạng thái Admin | Đăng nhập Admin đổi đơn sang `Đang giao hàng` | Tài khoản khách thấy trạng thái mới trong `pages/account.html#orders` |
-| Khóa tài khoản | Admin khóa tài khoản `thungoc@hcmue.edu.vn` rồi đăng xuất | Đăng nhập lại bằng `thungoc@hcmue.edu.vn` báo tài khoản bị khóa |
-| Giao diện di động | Thu hẹp cửa sổ về `375px` và bật chế độ tối | Thẻ xếp dọc gọn, không có thanh cuộn ngang, giữ màu tối khi tải lại |
+| Tìm sách | [Cửa hàng](pages/shop.html) → gõ `dai so` hoặc `toasn` | Tìm được Đại số sơ cấp hoặc Toán rời rạc. Lọc, sắp xếp và phân trang 8 sản phẩm. |
+| Chi tiết | Mở [Toán rời rạc](pages/product.html?id=prd-01), đổi ảnh, tăng số lượng | Có giá, tác giả, NXB, quy cách, mô tả, tồn kho, sách liên quan, 3 đánh giá mẫu và điểm 4,7/5. |
+| Ngân sách | [Tủ sách học kỳ](pages/semester.html) → Toán rời rạc → nhập `120000` → áp dụng gợi ý | Tổng 250.000₫, bỏ hai sách tham khảo còn 105.000₫, dư 15.000₫. Tích/bỏ **Đã có** thay đổi dự toán. Thêm vào giỏ không ghi đè giỏ cũ. |
+| Mua ngay | Để Đại số và `SALE10` trong giỏ. Tại Toán rời rạc chọn một cuốn → **Mua ngay** | Chỉ thanh toán Toán rời rạc. Khi giao tận nơi: tổng 130.000₫, cọc 39.000₫. Hủy hoặc đặt xong vẫn giữ Đại số và mã giảm. |
+| Đơn khách | Trong [giỏ](pages/cart.html) chọn một Toán rời rạc và một Đại số, nhập `SALE10` → **Mua không cần đăng nhập** | Giao tận nơi 187.000₫. Chuyển sang nhận tại trường: phí 0₫, tổng 162.000₫, cọc 48.600₫, còn 113.400₫. Cọc lỗi hoặc hủy không tạo đơn và không trừ kho. |
+| Nhận sách | Chọn điểm và giờ → cọc thành công → lưu mã đơn và mã nhận. Admin → Đơn hàng → **Sẵn sàng nhận** → **Đối chiếu mã nhận** | Mã sai không giao được. Mã `PK-…` đúng và xác nhận thu đủ sẽ hoàn tất đơn; số còn trả về 0₫. |
+| Tra cứu | [Tra cứu đơn](pages/checkout.html?lookup=1) bằng mã `DH-…` và số điện thoại lúc mua | Chỉ hiện đúng đơn khách trên trình duyệt đã đặt. Đơn thành viên xem tại [Tài khoản](pages/account.html#orders). |
+| Phản hồi | Gửi khảo sát ngay sau đặt. Sau khi nhận, chấm sao từng sản phẩm rồi sửa lại | Khảo sát không tính vào điểm sách. Sửa thay vì thêm bản ghi. [Admin](pages/admin.html#feedback) có bộ đếm chưa xem và nút đánh dấu đã xem. |
+| Hủy và hoàn | Dùng một đơn khách khác còn chờ hoặc đã xác nhận, yêu cầu hủy rồi vào Admin → Chờ duyệt hủy | Duyệt hủy hoàn cọc và trả kho một lần. Từ chối cần lý do. Dashboard chỉ tính doanh thu đơn đã hoàn tất. |
 
+Dữ liệu học phần mang tính tham khảo, cần nhóm tự xác nhận — không phải giáo trình bắt buộc chính thức của trường.
 
-## Giới hạn hiện tại
+## Cấu trúc và lưu trữ
 
-Website là bản mẫu frontend thuần chạy trên một trình duyệt. Dữ liệu sản phẩm, tài khoản và đơn hàng lưu cục bộ trong `localStorage` của máy người dùng chứ không đồng bộ qua cơ sở dữ liệu máy chủ. Mật khẩu mẫu và thông tin tài khoản quản trị mặc định nằm trực tiếp trong mã JavaScript phía client để phục vụ demo, vì vậy sản phẩm thực tế cần chuyển phần xác thực, băm mật khẩu, kiểm tra tồn kho và cổng thanh toán về backend.
+- [Trang chủ](index.html) có thanh trượt sách bán chạy và bộ lọc nhanh. Thư mục [pages](pages) chứa 10 trang con của cửa hàng và 1 trang trình chiếu độc lập. [css](css) định nghĩa chủ đề sáng/tối và bố cục theo màn hình.
+- [config.js](js/config.js), [storage.js](js/storage.js), [validate.js](js/validate.js), [ui.js](js/ui.js) dùng chung qua `window.SketchShop`. Các tệp [auth](js/auth.js), [home](js/home.js), [products](js/products.js), [semester](js/semester.js), [cart](js/cart.js), [feedback](js/feedback.js) và [admin](js/admin.js) xử lý từng luồng.
+- `sketch_semester_v1`: dự toán theo người dùng hoặc khách; `sketch_feedback_v1`: phản hồi dạng chữ; `seedVersion`: phiên bản mẫu hiện tại **6**. Đơn mới lưu trong `orders` với `schemaVersion: 2`. Không có khóa giỏ Mua ngay, phiên cọc hay OTP dài hạn.
+- Nâng dữ liệu cũ bổ sung sản phẩm, ảnh mặc định và phản hồi mẫu một lần; không đặt lại mật khẩu, giá và tồn kho đã chỉnh. Khóa JSON lỗi được xử lý riêng. [Báo cáo kỹ thuật](TECHNICAL_REPORT.md) mô tả schema và các trường hợp ngoại lệ.
+
+## Kiểm thử tự động
+
+Cần Chrome và Node.js có `WebSocket` toàn cục (đã thử với Node 26). Dùng `CHROME` nếu trình duyệt không ở vị trí mặc định. Bộ kiểm thử tạo hồ sơ tạm độc lập, không dùng dữ liệu trình duyệt của người báo cáo.
+
+```powershell
+node tests/ui-smoke.mjs
+```
+
+Bộ kiểm thử cục bộ gồm 21 nhóm của cửa hàng, điều khiển trình chiếu, 19 đoạn trích ở 13 bài thực hành và các ca chạy code. Có thể đặt `$env:SHOP_ORIGIN = 'http://127.0.0.1:8000/'` trước lệnh trên để kiểm tra máy chủ tĩnh. Thư mục `tests/` đang được Git bỏ qua và có trong gói bàn giao cục bộ.
+
+## Tài liệu báo cáo
+
+- [Báo cáo Word](docs/bao-cao-tu-sach-hcmue.docx) · [Bản in PDF](docs/bao-cao-tu-sach-hcmue.pdf) · [Nội dung Markdown](internal/BAO_CAO_NOP_THAY.md)
+- [PowerPoint có ghi chú người nói](docs/tu-sach-hcmue.pptx) · [Slide PDF](docs/tu-sach-hcmue.pdf) · [Kịch bản 5 người](internal/THUYET_TRINH.md)
 
 ## Nhóm thực hiện
 

@@ -4,25 +4,35 @@ Tài liệu này mô tả kiến trúc, cấu trúc dữ liệu và cách hoạt
 
 ## Kiến trúc tổng thể và thứ tự nạp mã
 
-Toàn bộ phần logic JavaScript được đóng gói bằng mẫu IIFE `(function (global) { ... })(window);` để tránh làm ô nhiễm phạm vi toàn cục `window`. Các module giao tiếp với nhau qua một đối tượng dùng chung duy nhất là `window.SketchShop`, gồm các thành phần `CONFIG`, `Storage`, `Validate`, `UI`, `Auth`, `Cart` và `Products`.
+Toàn bộ phần logic JavaScript được đóng gói bằng mẫu IIFE `(function (global) { ... })(window);` để tránh làm ô nhiễm phạm vi toàn cục `window`. Các module giao tiếp với nhau qua một đối tượng dùng chung duy nhất là `window.SketchShop`, gồm các thành phần `CONFIG`, `Storage`, `Validate`, `UI`, `Auth`, `Cart`, `Feedback` và `Products`.
 
-Các thẻ `<script>` trên mỗi trang HTML đều dùng thuộc tính `defer` và sắp xếp theo đúng thứ tự phụ thuộc:
+Trên 11 trang của cửa hàng, các tệp JavaScript ngoài dùng thuộc tính `defer` và sắp xếp theo đúng thứ tự phụ thuộc:
 
 1. `js/config.js`: nạp đầu tiên vì khai báo hằng số và hàm điều giải đường dẫn cho mọi module sau.
 2. `js/storage.js`: đọc `CONFIG.STORAGE_KEYS` và khởi tạo dữ liệu trong `localStorage`.
 3. `js/validate.js`: các hàm kiểm tra chuỗi độc lập để `auth.js`, `cart.js` và `admin.js` dùng lại.
 4. `js/ui.js`: dùng `CONFIG` và `Storage` để dựng header, footer, thẻ sản phẩm, hộp thoại và ô tìm kiếm.
 5. `js/auth.js`: dùng `CONFIG`, `Storage`, `Validate` và `UI` để xử lý đăng nhập, bảo vệ trang và hồ sơ.
-6. `js/cart.js`: dùng `CONFIG`, `Storage`, `UI` và `Validate` cho giỏ hàng và thanh toán.
-7. Script riêng của từng trang: `js/home.js` cho `index.html`, `js/products.js` cho `pages/shop.html` và `pages/product.html`, `js/admin.js` cho `pages/admin.html`.
+6. `js/feedback.js` trên các trang liên quan và `js/cart.js`: dùng `CONFIG`, `Storage`, `UI` và `Validate` cho giỏ hàng và thanh toán.
+7. Script riêng của từng trang: `js/home.js` cho `index.html`, `js/products.js` cho `pages/shop.html` và `pages/product.html`, `js/admin.js` cho `pages/admin.html`, `js/semester.js` cho `pages/semester.html`.
 
 Phần giao diện CSS tách làm 4 tệp. `css/base.css` định nghĩa biến màu sáng/tối, font chữ và các quy tắc reset. `css/components.css` chứa giao diện dùng chung (header, footer, thẻ Polaroid, form, toast, modal) và phần trang con. `css/home.css` chỉ nạp ở `index.html` để định dạng carousel và lưới cửa hàng trang chủ. `css/admin.css` chỉ nạp ở `pages/admin.html` để định dạng thanh bên, thẻ KPI, biểu đồ SVG và bảng quản trị.
+
+### Trình chiếu và thực hành code trên cùng một trang
+
+[pages/slide.html](pages/slide.html) mở từ nút **Thuyết trình** ở trang chủ hoặc liên kết trong chân trang. [css/slide.css](css/slide.css) và [js/slide.js](js/slide.js) quản lý khung 16:9, 13 slide, ghi chú, đồng hồ và 5 ví dụ tương tác. Trên điện thoại, nội dung chuyển sang một cột cuộn dọc. Các tài nguyên nằm trong dự án, không cần mạng.
+
+Số trang nằm trong URL (`#6`); `?all` hiện sẵn các đáp án, [`?lab=1#6`](pages/slide.html?lab=1#6) mở đồng thời code và web. [css/slide-lab.css](css/slide-lab.css) và [js/slide-lab.js](js/slide-lab.js) tổ chức hai khung:
+
+- **Mã nguồn:** mỗi slide chứa một khối `text/plain`. `data-lines` trỏ đến dòng thật của tệp, `data-at` chỉ vị trí trong ví dụ để tô sáng, `data-talk` chứa lời giải thích. Bộ kiểm thử đối chiếu 19 đoạn trích với tệp gốc. Khi đổi mã nguồn, cập nhật cả đoạn trích và số dòng. Dữ liệu thử và lệnh in kết quả nằm ngoài phần được tô sáng.
+- **Chạy thử:** HTML/CSS hiển thị trong iframe sandbox không bật script. JavaScript chạy bằng Worker trong iframe chỉ cho phép script, không dùng chung origin với trang chính. CSP chặn tải tài nguyên ngoài, kết quả hiển thị dưới dạng văn bản, quá 2 giây thì dừng. Code đã sửa chỉ nằm trong bộ nhớ của trang, không đưa vào website hay ghi đè tệp.
+- **Website:** iframe `hcmue-slide-web` tải các trang thật, gồm cả biểu mẫu đăng nhập Admin. Chỉ khi ở trong khung có tên này, `CONFIG.IN_LAB` mới bật. Dữ liệu và giao diện sáng/tối dùng các khóa `sessionStorage` cùng tên với cửa hàng nhưng có tiền tố `sketch_lab_v1:`. Không thêm khóa `localStorage`. Lần đầu có thêm đơn nhận tại trường `DH-DEMO-01` (23 đơn thay vì 22). Nút **Đặt lại web** yêu cầu xác nhận trước khi nạp lại mẫu trong khung. Tham số `lab-reset` ở trang cấp cao nhất không đặt lại cửa hàng.
 
 ## Cấu hình và điều giải đường dẫn đa thư mục
 
 Tệp `js/config.js` lưu cấu hình quản trị mặc định (`ADMIN`), danh sách khóa `localStorage` (`STORAGE_KEYS`), cấu hình mã giảm giá (`COUPONS`), các mốc trạng thái đơn hàng (`ORDER_STATUSES`), phí giao hàng (`25000`), ngưỡng miễn phí vận chuyển (`200000`) và số sản phẩm mỗi trang ở cửa hàng (`8`).
 
-Vì `index.html` đặt ở thư mục gốc còn 8 trang con nằm trong thư mục `pages/`, các đường dẫn tương đối không thể viết giống nhau giữa hai cấp thư mục. Tệp `js/config.js` giải quyết việc này bằng cách kiểm tra `location.pathname` khi trang tải:
+Vì `index.html` đặt ở thư mục gốc còn 10 trang con nằm trong thư mục `pages/`, các đường dẫn tương đối không thể viết giống nhau giữa hai cấp thư mục. Tệp `js/config.js` giải quyết việc này bằng cách kiểm tra `location.pathname` khi trang tải:
 
 ```javascript
 const IN_PAGES = /\/pages\/[^/]+$/i.test((global.location?.pathname || '').replace(/\\/g, '/'));
@@ -54,25 +64,31 @@ Cơ chế này cho phép dữ liệu ảnh trong `localStorage` luôn giữ mộ
 | `pageUrl("shop.html?category=cat-1")` | `pages/shop.html?category=cat-1` | `shop.html?category=cat-1` |
 | `pageUrl("cart.html")` | `pages/cart.html` | `cart.html` |
 
-## Mô hình dữ liệu và quản lý localStorage
+## Dữ liệu cục bộ và nâng phiên bản
 
-Tệp `js/storage.js` quản lý 5 thực thể chính lưu dưới dạng JSON trong `localStorage`:
+Dữ liệu nghiệp vụ là JSON. `sketch_theme` là chuỗi giao diện. Không lưu nội dung tệp ảnh. Đường dẫn ảnh danh mục được chuẩn hóa qua `CONFIG.assetUrl()` tại lúc hiển thị. Bản mẫu mới có 5 danh mục, 40 sản phẩm, 3 người dùng, 22 đơn và 48 phản hồi. Admin được định nghĩa riêng trong `CONFIG.ADMIN`.
 
-| Khóa `localStorage` | Kiểu dữ liệu | Các trường chính |
+| Khóa | Kiểu và trường quan trọng | Khi đọc |
 | --- | --- | --- |
-| `categories` | Mảng đối tượng | `id`, `name`, `slug`, `accent`, `description`, `order` |
-| `products` | Mảng đối tượng | `id`, `name`, `slug`, `categoryId`, `price`, `salePrice`, `stock`, `image`, `gallery`, `author`, `publisher`, `pages`, `description`, `featured`, `bestSeller`, `soldCount`, `createdAt` |
-| `users` | Mảng đối tượng | `id`, `name`, `email`, `phone`, `password`, `address`, `role`, `locked`, `avatarColor`, `createdAt` |
-| `orders` | Mảng đối tượng | `id`, `userId`, `customerName`, `customerEmail`, `phone`, `address`, `note`, `paymentMethod`, `items`, `subtotal`, `couponCode`, `discountAmount`, `shippingFee`, `total`, `status`, `statusHistory`, `createdAt` |
-| `cart` | Đối tượng | `items` (mảng `{ productId, quantity }`), `couponCode` |
+| `categories` | Mảng: `id, name, slug, accent, description, order` | Lọc bản ghi thiếu tên hoặc mã; sắp theo `order`. |
+| `products` | Mảng: `id, categoryId, name, price, salePrice, stock, image, gallery, author, publisher, pages, description, soldCount` | Giá nguyên dương, tồn không âm. Giá giảm phải thấp hơn giá gốc. Ảnh sai định dạng dùng hình dự phòng. |
+| `users` | Mảng khách: `id, name, email, phone, password, address, locked, role` | Chỉ dùng dữ liệu giả. Mật khẩu mẫu là văn bản, không có bảo mật máy chủ. |
+| `currentUser` | Thông tin phiên không gồm mật khẩu | Thiếu trường bắt buộc trả về `null`. Đăng xuất xóa khóa phiên. |
+| `cart` | `{items:[{productId,quantity}],couponCode}` | Gộp mã trùng, loại số lượng không hợp lệ. Nếu tồn thay đổi, giữ nguyên lựa chọn nhưng khóa bước thanh toán. |
+| `orders` | Mảng đơn; đơn mới có `schemaVersion: 2` | Kiểm tra dòng hàng, số lượng và tổng, xếp mới nhất trước. Đơn cũ không bắt buộc có trường mới. |
+| `sketch_semester_v1` | Mảng `{userId,major,term,course,budget,owned,skipped}` | Một bản dự toán mỗi người dùng hoặc `guest`. Mã không hợp lệ bị bỏ qua. Ngân sách trống là `null`, khác 0. |
+| `sketch_feedback_v1` | Mảng `{orderId,productId,userId,rating,comment,seen,updatedAt,sample?}` | Đối chiếu chủ đơn, sản phẩm, trạng thái; loại trùng theo bộ ba mã. Sai kiểu thì trả danh sách rỗng. |
+| `seedVersion` | Số phiên bản mẫu: `6` | Bản cũ được nâng một lần, không hạ cấp bản mới hơn. |
+| `sketch_seeded_v1` | Cờ khởi tạo `1` | Giữ tương thích; mất cờ không đồng nghĩa mất dữ liệu. |
+| `sketch_theme` | Chuỗi `light` hoặc `dark` | Mặc định sáng, không bị xóa khi nạp lại mẫu. |
 
-Khi script nạp xong, `initStorage()` kiểm tra cờ `sketch_seeded_v1` cùng mảng `categories` và `products`. Nếu chưa có dữ liệu mẫu, hệ thống ghi 5 danh mục, 20 sản phẩm (gồm 3 ảnh bìa thật `book1.png` đến `book3.png` và 17 ảnh SVG minh họa), 3 tài khoản khách hàng (`usr-01` đến `usr-03`) và 6 đơn hàng mẫu dùng hàm `daysAgoIso(days, hour)` lùi thời gian 0 đến 6 ngày trước hiện tại. Nếu trình duyệt đã có sẵn dữ liệu cũ từ trước (ví dụ tài khoản `usr-01` mang email `minhanh@hcmue.edu.vn` hoặc tên cũ), nhánh `else` của `initStorage()` tự cập nhật `usr-01` và các đơn hàng của tài khoản này sang `Nguyễn Thị Thu Ngọc` (`thungoc@hcmue.edu.vn` / `user@1503`) mà không xóa giỏ hàng hoặc các dữ liệu khác.
+### Nạp mẫu và bảo toàn dữ liệu
 
-Một số hàm tính toán quan trọng trong `js/storage.js`:
-`getEffectivePrice(product)` trả về `salePrice` nếu giá khuyến mãi dương và nhỏ hơn `price`, ngược lại trả về `price`.
-`getOrders()` đọc mảng đơn hàng và sắp xếp giảm dần theo `createdAt`.
-`generateOrderId()` sinh mã đơn theo định dạng `DH-YYYYMMDD-XXXX` với 4 chữ số ngẫu nhiên.
-`resetDemoData({ keepAdminSession })` nạp lại toàn bộ dữ liệu gốc ban đầu, tùy chọn giữ phiên đăng nhập của quản trị viên đang thao tác.
+- `initStorage()` chỉ nạp trọn bộ khi chưa có các khóa nghiệp vụ. Nếu JSON lỗi hoặc cấu trúc cấp cao không phù hợp, từng khóa danh mục, sản phẩm, khách và đơn có dữ liệu dự phòng riêng; giỏ lỗi về giỏ trống. Dự toán và phản hồi dùng danh sách rỗng khi đọc lỗi. Không gọi `localStorage.clear()`.
+- `upgradeSamples()` thay ảnh mặc định cũ, giữ ảnh tự nhập, giá và tồn đã chỉnh; thêm `prd-21` đến `prd-40` khi mã chưa tồn tại và danh mục còn hợp lệ. Các đơn mẫu mới dùng mã `DH-MAU-101` đến `DH-MAU-116`. Không thêm lặp phản hồi của đơn đã có. Tài khoản cũ không bị đặt lại mật khẩu trong quá trình nâng.
+- `buildSampleActivity()` gắn 44 nhận xét với sản phẩm trong 16 đơn mẫu đã giao, thêm 4 khảo sát. Các dòng này có `sample: true`. Mỗi sản phẩm có ba đường dẫn: ảnh chính, góc học tập và phiếu thông tin. Bộ mẫu dùng 22 ảnh chính có sẵn và 18 bìa minh họa mới.
+- `restoreDemoPassword()` chỉ cập nhật mật khẩu nếu đúng cả ID và email khách mẫu, không mở khóa hoặc tự đăng nhập. `resetDemoData()` thay các khóa nghiệp vụ sau xác nhận. Từ Admin có thể giữ phiên quản trị; từ đăng nhập thì không giữ phiên. Đây là nạp lại bộ mẫu, không phải phục hồi một bản sao lưu cá nhân.
+- `saveBatch(changes)` đọc chuỗi cũ trước mỗi lần ghi. Nếu chẳng hạn ghi đơn thành công nhưng ghi tồn kho vượt dung lượng, hàm hoàn tác các khóa đã ghi theo thứ tự ngược. Đó là cơ chế khắc phục lỗi ghi đồng bộ, không phải giao dịch có khóa giữa nhiều tab.
 
 ## Giao diện dùng chung và tiện ích trong ui.js
 
@@ -157,54 +173,74 @@ Trên `pages/shop.html`, `initShopPage()` duy trì đối tượng `state = { q,
 4. Render lại thanh pill danh mục, cập nhật URL, dựng lưới `.shop-grid` hoặc hộp trống `.empty-sketch-box`, và dựng thanh phân trang `#shop-pagination`.
 5. Lắng nghe sự kiện `popstate` (khi người dùng bấm Back/Forward trình duyệt) và sự kiện `storage` (khi Admin thêm/sửa sản phẩm ở tab khác).
 
-Trên `pages/product.html`, `initProductPage()` đọc tham số `id` từ URL, tìm sản phẩm bằng `Storage.getProductById(productId)`. Nếu không tìm thấy, trang hiển thị hộp thông báo không tồn tại và ẩn khối sản phẩm liên quan. Khi hợp lệ, trang dựng thư viện ảnh từ `product.gallery` (bấm ảnh nhỏ đổi `mainImg.src`), gắn bộ tăng giảm số lượng bị giới hạn trong `[1, stock]` qua `clampQuantity()`, xử lý nút Thêm vào giỏ hàng và nút Mua ngay (thêm vào giỏ rồi chuyển sang `pages/cart.html`), đồng thời gọi `getRelatedProducts(product, 4)` ưu tiên sách cùng danh mục và bán chạy nhất để điền vào lưới liên quan.
+Trên `pages/product.html`, `initProductPage()` đọc tham số `id` từ URL, tìm sản phẩm bằng `Storage.getProductById(productId)`. Nếu không tìm thấy, trang hiển thị hộp thông báo không tồn tại và ẩn khối sản phẩm liên quan. Khi hợp lệ, trang dựng thư viện ảnh từ `product.gallery` (bấm ảnh nhỏ đổi `mainImg.src`), gắn bộ tăng giảm số lượng bị giới hạn trong `[1, stock]` qua `clampQuantity()`, xử lý nút Thêm vào giỏ hàng và nút Mua ngay (chuyển thẳng đến checkout riêng với mã sản phẩm và số lượng), đồng thời gọi `getRelatedProducts(product, 4)` ưu tiên sách cùng danh mục và bán chạy nhất để điền vào lưới liên quan.
 
-## Kiểm tra biểu mẫu, xác thực và bảo vệ trang
+## Tủ sách học kỳ
 
-Tệp `js/validate.js` chuẩn hóa kiểm tra nhập liệu cho toàn bộ website:
-`validateName` yêu cầu không rỗng và tối thiểu 2 ký tự.
-`validateEmail` kiểm tra theo biểu thức `/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/`.
-`validatePhone` loại bỏ khoảng trắng và kiểm tra đúng 10 chữ số bắt đầu bằng `0` (`/^0\d{9}$/`).
-`validatePassword` yêu cầu tối thiểu 6 ký tự; `validateConfirmPassword` so khớp hai lần nhập.
-`showFieldError` tự tìm phần tử `.field-error` qua thuộc tính `aria-describedby` trên ô nhập liệu, thêm lớp `.is-invalid` và đặt `aria-invalid="true"`.
+[semester.js](js/semester.js) có 18 học phần thuộc 6 ngành và 2 học kỳ. Mỗi dòng chỉ tham chiếu mã sản phẩm trong hai mảng `required` và `extra`. Khi xem cả kỳ, `Set` khử trùng mã; sách vừa bắt buộc vừa tham khảo được xếp vào nhóm bắt buộc. Đây là dữ liệu tham khảo, không phải quy định của trường.
 
-Tệp `js/auth.js` xử lý đăng ký, đăng nhập và phân quyền:
+`wanted()` lấy sách còn hàng, chưa tích **Đã có**, không bị tạm bỏ. `estimate()` cộng giá bán hiện tại trước ưu đãi và phí giao. Với ngân sách hợp lệ, nếu tổng lớn hơn ngân sách, hệ thống duyệt riêng nhóm tham khảo theo giá giảm dần đến khi bù đủ thiếu hụt hoặc hết sách tham khảo. Cách này ưu tiên giảm số cuốn cần bỏ, không đảm bảo số tiền bỏ đi là nhỏ nhất. Chỉ khi bấm **Áp dụng gợi ý** mới đổi lựa chọn. Thêm vào giỏ kiểm tra giá và tồn lần nữa, chỉ nối sách chưa có, không ghi đè số lượng cũ hay mã giảm.
 
-1. `getSafeRedirect(fallback)` kiểm tra tham số `?redirect=...` trên URL, chặn mọi chuỗi bắt đầu bằng `http:`, `https:`, `//`, `javascript:`, `data:` hoặc chứa `\`, chỉ chấp nhận tên tệp `.html` nội bộ hợp lệ để tránh lỗ hổng chuyển hướng mở (open redirect).
-2. `login(email, password)` kiểm tra trùng với tài khoản `CONFIG.ADMIN` trước; nếu không phải admin thì tra cứu trong `Storage.getUserByEmail(email)`, từ chối nếu `user.locked === true` hoặc sai mật khẩu. Phiên đăng nhập lưu vào `localStorage` qua `Storage.setCurrentUser(session)` (không lưu trường `password` vào đối tượng phiên).
-3. `requireLogin(currentRelativeUrl)` đặt ở đầu `initCheckoutPage()` và `initAccountPage()`. Nếu chưa đăng nhập, trang gọi `window.location.replace(...)` về trang đăng nhập kèm tham số `redirect`. Nếu là tài khoản khách đang mở phiên nhưng đã bị Admin khóa trong `localStorage`, hàm xóa phiên hiện tại và đẩy về trang đăng nhập ngay.
-4. `requireAdmin()` kiểm tra `current && current.role === 'admin'`, nếu sai thì đẩy về `pages/login.html?redirect=admin.html`.
+## Xác thực và quyền truy cập
 
-## Giỏ hàng và quy trình thanh toán
+- `Validate.normalizePhone()` bỏ khoảng trắng, dấu chấm và gạch nối, đổi tiền tố `+84` thành `0`. Số hợp lệ có 10 chữ số bắt đầu bằng 0. Đăng ký kiểm tra email, số điện thoại duy nhất, họ tên, mật khẩu ít nhất 6 ký tự và xác nhận. Không yêu cầu username.
+- `Auth.login(identifier, password)` chấp nhận email hoặc số điện thoại, kể cả khi số điện thoại không hiển thị ở gợi ý mẫu. Nếu dữ liệu cũ có số trùng, yêu cầu dùng email. Tài khoản bị khóa không đăng nhập được.
+- `wirePasswordReset()` chỉ áp dụng cho khách mẫu, không đặt lại mật khẩu quản trị. OTP 6 số mô phỏng sống trong hộp thoại 90 giây. Gửi lại thay mã trước; đóng hộp thoại hủy phiên. Khi đặt lại, kiểm tra lại tài khoản, mã, hạn và hai lần nhập mật khẩu.
+- `requireLogin()` bảo vệ tài khoản và kiểm tra phiên thành viên ở checkout. Khách chưa đăng nhập vẫn được mua với cọc bắt buộc. `getSafeRedirect()` giới hạn chuyển hướng trong trang HTML nội bộ, giữ ngữ cảnh Mua ngay nếu người mua chọn đăng nhập. `requireAdmin()` bảo vệ trang quản trị và các thao tác chuyển trạng thái.
 
-Tệp `js/cart.js` quản lý giỏ hàng và đặt đơn:
+## Giỏ thường, Mua ngay và đơn khách
 
-1. `addToCart(productId, qty)` kiểm tra tồn kho thực tế; nếu đã đạt trần `product.stock` trong giỏ thì thông báo cảnh báo bằng `UI.toast` chứ không cộng vượt tồn kho.
-2. `getCartSummary()` đối chiếu từng mục trong `cart` với danh sách sản phẩm mới nhất từ `Storage.getProducts()`. Nếu sản phẩm đã bị xóa hoặc hết hàng (`stock <= 0`), mục đó tự động bị lọc bỏ; nếu `quantity > stock`, số lượng tự điều chỉnh xuống `stock`. Phí vận chuyển mặc định `25.000₫` và về `0₫` khi giỏ trống hoặc `subtotal >= 200.000₫`. Nếu áp dụng mã giảm giá theo phần trăm (`SALE10`, `HCMUE10`) thì tính `Math.round(subtotal * (percent / 100))`, còn mã cố định (`FREESHIP`) giảm `Math.min(coupon.fixed, shippingFee || subtotal)`.
-3. Khi gửi biểu mẫu đặt hàng ở `pages/checkout.html`, `initCheckoutPage()` kiểm tra lại họ tên, số điện thoại và địa chỉ giao hàng, tạo đơn hàng mới với `status: 'pending'` và mảng `statusHistory` ghi mốc thời gian đầu tiên. Hệ thống lưu đơn hàng lên đầu mảng `orders`, duyệt từng mặt hàng để trừ `target.stock` và cộng `target.soldCount`, lưu địa chỉ vào hồ sơ người dùng nếu hồ sơ chưa có địa chỉ, rồi xóa sạch giỏ hàng và hiển thị màn hình xác nhận kèm mã đơn `DH-...`.
+### Hai nguồn dòng hàng
 
-## Trang quản trị và biểu đồ SVG 7 ngày
+| Nguồn | Dữ liệu vào | Ghi khi thành công |
+| --- | --- | --- |
+| `CART` | Giỏ và mã ưu đãi hiện tại | Lưu đơn, trừ kho, cộng số bán, làm trống giỏ. |
+| `BUY_NOW` | `checkout.html?mode=BUY_NOW&productId=prd-01&quantity=1` | Chỉ lưu đơn và cập nhật kho sản phẩm đã chọn. Không đọc mã giảm của giỏ để tính tiền, không xóa giỏ. |
 
-Tệp `js/admin.js` chạy trên `pages/admin.html` theo mô hình ứng dụng một trang 5 tab (`dashboard`, `products`, `categories`, `orders`, `users`), đồng bộ tab đang mở lên hash URL (`#dashboard`, `#products`, ...).
+`checkoutSource()` từ chối ngữ cảnh Mua ngay hỏng thay vì quay về giỏ thường. URL chỉ chứa mã và số lượng; giá, tên, tồn được lấy từ danh mục. `summarize()` không ghi vào kho. `placeOrder()` đọc lại dữ liệu trước khi lưu để chặn đơn lỗi thời khi tài khoản, giỏ, mã, giá hoặc tồn không còn phù hợp.
 
-Điểm nổi bật ở tab Tổng quan là hàm `buildLast7DaysRevenue(orders)` và `renderRevenueSvgChart(days)`:
-`buildLast7DaysRevenue()` tạo 7 nhóm ngày liên tiếp tính đến hôm nay (dùng khóa ngày địa phương `YYYY-MM-DD`), cộng dồn `order.total` và `orderCount` cho mọi đơn có `status !== 'cancelled'`.
-`computeNiceChartMax(maxVal)` chia ngưỡng cao nhất thành 4 khoảng tròn số để trục tung hiển thị 5 vạch chia dễ đọc.
-`renderRevenueSvgChart(days)` tạo hoàn toàn bằng SVG thuần (`viewBox="0 0 720 310"`), vẽ các thanh `<path>` có bo góc trên, bóng đổ lệch bên dưới và gắn `tabindex="0"` cùng `wireChartTooltip()` để hiển thị tooltip chi tiết ngày, doanh thu và số đơn khi di chuột hoặc nhấn phím `Tab`.
+### Tính tiền theo đồng Việt Nam
 
-Các tab còn lại thực hiện đầy đủ CRUD trên `localStorage`:
-Tab Sản phẩm hỗ trợ tìm kiếm không dấu đa từ khóa (`matchesSearch` chia token và kiểm tra mọi token đều xuất hiện), lọc theo danh mục, thêm/sửa qua modal có xem trước ảnh trực tiếp và xóa sản phẩm qua `UI.confirmModal()`.
-Tab Danh mục cho phép chọn màu nhấn gouache qua bảng màu sẵn hoặc `<input type="color">`, kiểm tra trùng tên không phân biệt dấu, và chặn xóa danh mục nếu vẫn còn sản phẩm đang trỏ tới `categoryId` (đồng thời dẫn thẳng sang danh sách sản phẩm của danh mục đó).
-Tab Đơn hàng cho phép đổi trạng thái trực tiếp trên bảng (`select`), tự thêm mốc mới vào `statusHistory`, nên phía tài khoản khách hàng (`pages/account.html#orders`) chỉ cần tải lại hoặc chuyển tab là thấy ngay tiến trình mới.
-Tab Người dùng hiển thị số đơn của từng khách, modal xem danh sách đơn của riêng khách đó và nút Khóa / Mở khóa ảnh hưởng trực tiếp tới khả năng đăng nhập và thanh toán.
+```text
+tạm tính     = tổng (đơn giá hiện hành × số lượng)
+phí giao     = 0 nếu nhận tại trường hoặc tạm tính ≥ 200.000; ngược lại 25.000
+giảm         = làm tròn 10% tạm tính (SALE10/HCMUE10) hoặc min(25.000, phí giao) (FREESHIP)
+tổng         = tạm tính − giảm + phí giao
+tiền cọc     = làm tròn 30% tổng, tối thiểu 1 đồng nếu chọn cọc
+còn phải thu = tổng − đã trả (bằng 0 nếu hủy)
+```
 
-## Thiết kế đáp ứng màn hình và kiểm thử tự động
+Mã `FREESHIP` không trừ vào tiền sách khi phí đã bằng 0. Ví dụ Toán rời rạc 105.000₫ và Đại số sơ cấp 75.000₫ với `SALE10`: giao tận nơi tổng 187.000₫, cọc 56.100₫. Đổi sang nhận tại trường: tổng 162.000₫, cọc 48.600₫ và còn thu 113.400₫.
 
-Hệ thống CSS responsive chia theo các điểm ngắt thống nhất:
-`max-width: 1319.98px` đưa hai mũi tên carousel trang chủ từ `-20px` vào `6px` bên trong khung để không gây tràn chiều ngang tài liệu.
-`max-width: 1080px` đổi lưới cửa hàng từ 4 cột xuống 3 cột, carousel từ 4 thẻ xuống 3 thẻ và thanh công cụ lọc sang 2 cột.
-`max-width: 860px` thu thanh bên trang quản trị thành ngăn kéo trượt (mobile drawer) kèm lớp phủ tối và đưa các bố cục 2 cột (chi tiết sản phẩm, giỏ hàng, thanh toán, tài khoản, đăng nhập) về 1 cột.
-`max-width: 768px` chuyển menu điều hướng header thành nút hamburger, lưới cửa hàng về 2 cột và carousel về 2 thẻ.
-`max-width: 480px` đưa lưới cửa hàng về 1 cột và thu thẻ carousel thành `78%` bề rộng để nhìn thấy một phần thẻ kế tiếp.
+### Xác nhận cọc và tra cứu
 
-Bộ kiểm thử tự động cục bộ (`tests/ui-smoke.mjs`) sử dụng Node.js kết nối tới Google Chrome headless qua Chrome DevTools Protocol (WebSocket) mà không cần cài thêm framework kiểm thử ngoài. Script lần lượt kiểm tra: không có lỗi console/runtime, không có ảnh hỏng (`naturalWidth === 0`), không tràn ngang ở `1440px`, `768px` và `375px` trên cả 9 trang, luồng trượt carousel, tìm kiếm không dấu/lỗi gõ, giỏ hàng với mã `SALE10`, đặt hàng, thao tác Admin (thêm/xóa sản phẩm, đổi trạng thái đơn, khóa người dùng, khôi phục dữ liệu mẫu) và đồng bộ ngược về tài khoản khách hàng.
+- Thành viên có thể chọn COD hoặc chuyển khoản mô phỏng; khi nhận tại trường có thêm lựa chọn cọc. Khách vãng lai bắt buộc cọc cho cả hai cách nhận. `confirmGuestDeposit()` giữ thông tin đã xác nhận tối đa 15 phút trong bộ nhớ. Chỉ nút mô phỏng thành công mới quay lại `placeOrder()`. Cọc thất bại, hủy, hết hạn hoặc tải lại không tạo đơn, không trừ kho.
+- Đơn mới có `checkoutMode, userId, isGuest, items, subtotal, couponCode, discountAmount, shippingFee, total, paymentMethod, paidAmount, deliveryMethod, status, statusHistory, createdAt` và thông tin người nhận. Đơn cọc có `depositAmount`; đơn tại trường có `pickupPoint, pickupSlot, pickupCode`. Dòng hàng ghi mã, tên, đơn giá, số lượng, thành tiền, không sao chép dữ liệu ảnh.
+- Đơn khách có `isGuest: true, userId: null`, không tự lập tài khoản hay ghép đơn theo SĐT với thành viên. Tra cứu yêu cầu mã đơn và số điện thoại đã chuẩn hóa. Không đưa SĐT vào URL. Tải lại biên nhận khách yêu cầu tra cứu lại. Mã `DH-…` để tra cứu, khác mã `PK-…` để giao sách.
+
+## Trạng thái đơn và doanh thu
+
+| Nghiệp vụ | Tiến trình thông thường | Điều kiện hoàn tất |
+| --- | --- | --- |
+| Giao tận nơi | `pending → confirmed → shipping → delivered` | Với khách vãng lai, nhân viên xác nhận đã thu phần còn lại. |
+| Nhận tại trường | `pending → confirmed → ready → delivered` | Chọn điểm và giờ mẫu. Chỉ giao khi đã `ready` và mã khách xuất trình khớp. |
+| Yêu cầu hủy | Trước khi giao hoặc sẵn sàng, khách có thể gửi ở `pending` hoặc `confirmed` | `cancellation.state` là `pending`, `approved` hoặc `rejected`. Đang chờ duyệt thì khóa đổi trạng thái. Từ chối cần lý do. |
+
+Hệ thống cho phép đi tắt một số bước xác nhận nội bộ. Riêng nhận tại trường không cho bỏ qua `ready` và mã nhận. `Storage.generatePickupCode()` dùng sáu chữ hoặc số dễ đọc, bỏ ký tự dễ nhầm, kiểm tra trùng mã tại chỗ. Không sinh QR. `updateOrderStatus()` kiểm tra quyền, đọc lại đơn và đối chiếu số tiền trước khi ghi. Khi giao xong, ghi `collectedAtPickup` hoặc `collectedAtDelivery` nếu có, `paidAmount = total`, `completedAt` và mốc lịch sử. Khi hủy đơn v2, ghi `refundedAmount`, trả kho và giảm số bán một lần. Đã giao hoặc đã hủy là trạng thái kết thúc.
+
+Tổng quan cộng **toàn bộ giá trị đơn đã giao** một lần, không tính khoản cọc riêng. Biểu đồ SVG chia 7 ngày theo múi giờ máy, lấy `completedAt`, nếu thiếu thì dùng mốc đã giao trong lịch sử hoặc ngày tạo đơn cũ. Các tab còn lại quản lý sản phẩm, danh mục, đơn, phản hồi và người dùng. Danh mục còn sản phẩm không thể bị xóa.
+
+## Khảo sát và đánh giá
+
+- `Feedback.list()` đối chiếu phản hồi với đơn hiện có. Khảo sát có `productId: null`, không tính vào điểm sao. Chỉ sản phẩm thực sự thuộc đơn `delivered` mới có form đánh giá sách. Thành viên xem lịch sử tài khoản, khách dùng biên nhận sau tra cứu.
+- `save()` kiểm tra lại chủ đơn và điều kiện ghi. Với khách, biên nhận còn phải khớp mã đơn và số điện thoại. Điểm nguyên 1–5, văn bản tối đa 400 ký tự; đánh giá sách phải có nhận xét. Từ chối dữ liệu ảnh nhúng. Khi hiển thị, dùng `UI.escapeHtml` để coi nội dung là văn bản.
+- Định danh là `[orderId, productId, userId]`. Sửa cùng khóa thay dòng cũ, không tăng mẫu số. Gửi lại y nguyên không làm mới bộ đếm. Sửa nội dung đặt `seen: false`. Admin ưu tiên dòng chưa xem; đánh dấu đã xem kiểm tra phiên và mốc cập nhật.
+- Trang sản phẩm tính trung bình số học từ nhận xét hợp lệ và làm tròn một chữ số thập phân. Ví dụ ba điểm 5, 4, 5 cho 4,7/5. Một đánh giá thứ tư sửa từ 4 thành 2 cho 4,0/5 trên bốn lượt, không phải năm.
+
+## Kiểm thử và giới hạn
+
+Chạy `node tests/ui-smoke.mjs` từ gốc dự án. Chrome headless chạy trong hồ sơ tạm; Node kết nối qua WebSocket gốc, không cần framework kiểm thử. 21 nhóm bao gồm điều hướng, tìm kiếm, biểu mẫu, đơn thành viên, ngân sách, OTP, ảnh, lỗi dung lượng, nâng dữ liệu v5, hai nguồn thanh toán, cọc, tra cứu, xác nhận, hủy, đánh giá và biểu đồ. Kiểm tra thủ công theo [README](README.md).
+
+Thanh điều hướng thu gọn dưới 1.200 px; cửa hàng giảm cột ở 1.080, 768 và 480 px; chi tiết, giỏ, checkout và tài khoản về một cột dưới hoặc bằng 860 px. Màn hình nhỏ được kiểm tra bằng mô phỏng khung nhìn, không thay thế kiểm thử trên điện thoại thật.
+
+Đây là bản trình diễn FE. Người có quyền truy cập hồ sơ trình duyệt có thể đọc và sửa dữ liệu. Không có đồng bộ liên thiết bị hay đảm bảo giao dịch giữa nhiều tab. Khi triển khai thật cần đưa xác thực, phân quyền, kiểm tra tồn, xác minh thanh toán và lưu trữ về máy chủ.

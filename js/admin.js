@@ -12,7 +12,8 @@
         dashboard: { title: 'Tổng quan', subtitle: 'Theo dõi doanh thu, đơn hàng mới nhất và trạng thái cửa hàng.' },
         products: { title: 'Quản lý sản phẩm', subtitle: 'Thêm mới, chỉnh sửa giá, tồn kho và sản phẩm nổi bật.' },
         categories: { title: 'Quản lý danh mục', subtitle: 'Thiết lập tên, màu nhấn gouache và mô tả từng nhóm học liệu.' },
-        orders: { title: 'Quản lý đơn hàng', subtitle: 'Cập nhật trạng thái giao hàng đồng bộ ngay với tài khoản sinh viên.' },
+        orders: { title: 'Quản lý đơn hàng', subtitle: 'Theo dõi giao hàng, đối chiếu mã nhận sách và xử lý yêu cầu hủy đơn khách.' },
+        feedback: { title: 'Phản hồi', subtitle: 'Khảo sát đặt hàng và đánh giá sách đã nhận.' },
         users: { title: 'Quản lý người dùng', subtitle: 'Tra cứu thông tin khách hàng, lịch sử mua và trạng thái tài khoản.' }
     };
 
@@ -91,6 +92,7 @@
         setCount('nav-count-categories', Storage.getCategories().length);
         setCount('nav-count-orders', Storage.getOrders().length);
         setCount('nav-count-users', Storage.getUsers().length);
+        setCount('nav-count-feedback', SketchShop.Feedback.list().filter(row => !row.seen).length);
     }
 
     function closeMobileDrawer() {
@@ -160,8 +162,8 @@
         }
 
         for (const order of orders) {
-            if (!order || order.status === 'cancelled') continue;
-            const key = toLocalDateKey(order.createdAt);
+            const completed = order.completedAt || (Array.isArray(order.statusHistory) && order.statusHistory.find(h => h?.status === 'delivered')?.at);
+            const key = toLocalDateKey(completed || order.createdAt);
             const target = bucketMap.get(key);
             if (target) {
                 target.revenue += Number(order.total) || 0;
@@ -325,13 +327,13 @@
         const products = Storage.getProducts();
         const users = Storage.getUsers();
 
-        const validOrders = orders.filter(o => o.status !== 'cancelled');
+        const validOrders = orders.filter(o => o.status === 'delivered');
         const totalRevenue = validOrders.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
         const pendingCount = orders.filter(o => o.status === 'pending').length;
         const activeUsers = users.filter(u => !u.locked).length;
         const lowStockCount = products.filter(p => (Number(p.stock) || 0) <= 5).length;
 
-        const days = buildLast7DaysRevenue(orders);
+        const days = buildLast7DaysRevenue(validOrders);
         const weekRevenue = days.reduce((s, d) => s + d.revenue, 0);
         const recentOrders = orders.slice(0, 5);
 
@@ -345,7 +347,7 @@
                             <span class="kpi-icon-dot" aria-hidden="true">₫</span>
                         </div>
                         <p class="kpi-value" id="kpi-revenue">${UI.escapeHtml(UI.formatVND(totalRevenue))}</p>
-                        <p class="kpi-sub">Tính trên ${validOrders.length} đơn hợp lệ</p>
+                        <p class="kpi-sub">Tính trên ${validOrders.length} đơn đã hoàn tất</p>
                     </article>
 
                     <article class="kpi-sticky">
@@ -384,7 +386,7 @@
                 <div class="chart-panel-head">
                     <div>
                         <h2 id="chart-heading">Biểu đồ doanh thu 7 ngày gần nhất</h2>
-                        <p class="chart-panel-sub">Thống kê theo ngày đặt hàng (không tính đơn đã hủy). Di chuột hoặc Tab vào cột để xem chi tiết.</p>
+                        <p class="chart-panel-sub">Theo ngày hoàn tất. Không tính riêng khoản cọc. Di chuột hoặc Tab vào cột để xem chi tiết.</p>
                     </div>
                     <div class="chart-total-pill">
                         <span>Tổng 7 ngày:</span>
@@ -422,7 +424,7 @@
                             </thead>
                             <tbody>
                                 ${recentOrders.map(order => {
-                                    const st = UI.getStatusInfo(order.status);
+                                    const st = UI.getStatusInfo(order.status, order);
                                     return `
                                         <tr>
                                             <td><strong>#${UI.escapeHtml(order.id)}</strong></td>
@@ -685,7 +687,8 @@
                                 <img id="prd-image-preview" src="${UI.escapeHtml(CONFIG.assetUrl(initialImg))}" alt="Xem trước ảnh sản phẩm">
                             </div>
                             <div class="form-group">
-                                <input class="field-input" id="prd-image" type="text" value="${UI.escapeHtml(product?.image || '')}" placeholder="assets/images/placeholders/prd-04.svg">
+                                <input class="field-input" id="prd-image" type="text" maxlength="512" aria-describedby="prd-image-err" value="${UI.escapeHtml(product?.image || '')}" placeholder="assets/images/placeholders/prd-04.svg">
+                                <p id="prd-image-err" class="field-error"></p>
                                 <span class="field-hint">Để trống sẽ tự dùng ảnh mặc định <code>${DEFAULT_PRODUCT_IMAGE}</code>.</span>
                             </div>
                         </div>
@@ -750,7 +753,8 @@
                 imgEl.addEventListener('input', () => {
                     delete previewImg.dataset.fallbackApplied;
                     const nextUrl = imgEl.value.trim() || DEFAULT_PRODUCT_IMAGE;
-                    previewImg.src = CONFIG.assetUrl(nextUrl);
+                    Validate.clearFieldError(imgEl);
+                    previewImg.src = CONFIG.assetUrl(Storage.isImagePath(nextUrl) ? nextUrl : DEFAULT_PRODUCT_IMAGE);
                 });
 
                 [nameEl, catEl, priceEl, saleEl, stockEl].forEach(el => {
@@ -778,17 +782,21 @@
                         hasErr = true;
                     }
 
+                    if (imgEl.value.trim() && !Storage.isImagePath(imgEl.value.trim())) {
+                        Validate.showFieldError(imgEl, 'Chỉ dùng đường dẫn assets/ hoặc URL http(s). Không lưu dữ liệu ảnh.');
+                        hasErr = true;
+                    }
                     const priceNum = Number(priceRaw);
-                    if (!priceRaw || !Number.isFinite(priceNum) || priceNum <= 0) {
-                        Validate.showFieldError(priceEl, 'Giá gốc phải là số dương lớn hơn 0.');
+                    if (!priceRaw || !Number.isSafeInteger(priceNum) || priceNum <= 0) {
+                        Validate.showFieldError(priceEl, 'Giá gốc phải là số nguyên dương.');
                         hasErr = true;
                     }
 
                     let saleNum = null;
                     if (saleRaw !== '') {
                         const parsedSale = Number(saleRaw);
-                        if (!Number.isFinite(parsedSale) || parsedSale <= 0) {
-                            Validate.showFieldError(saleEl, 'Giá khuyến mãi phải lớn hơn 0.');
+                        if (!Number.isSafeInteger(parsedSale) || parsedSale <= 0) {
+                            Validate.showFieldError(saleEl, 'Giá khuyến mãi phải là số nguyên dương.');
                             hasErr = true;
                         } else if (Number.isFinite(priceNum) && priceNum > 0 && parsedSale >= priceNum) {
                             Validate.showFieldError(saleEl, 'Giá khuyến mãi phải nhỏ hơn giá gốc.');
@@ -799,7 +807,7 @@
                     }
 
                     const stockNum = Number(stockRaw);
-                    if (stockRaw === '' || !Number.isFinite(stockNum) || stockNum < 0 || !Number.isInteger(stockNum)) {
+                    if (stockRaw === '' || !Number.isSafeInteger(stockNum) || stockNum < 0) {
                         Validate.showFieldError(stockEl, 'Tồn kho phải là số nguyên từ 0 trở lên.');
                         hasErr = true;
                     }
@@ -816,10 +824,9 @@
                     if (isEdit) {
                         const idx = products.findIndex(item => item.id === product.id);
                         if (idx !== -1) {
-                            const oldGallery = Array.isArray(products[idx].gallery) ? products[idx].gallery.slice() : [];
-                            const nextGallery = oldGallery.length
-                                ? [finalImage, ...oldGallery.slice(1)]
-                                : [finalImage, 'assets/images/placeholders/detail-pages.svg', 'assets/images/placeholders/detail-back.svg'];
+                            const previous = products[idx];
+                            const sameCover = finalImage === previous.image && cleanName === previous.name;
+                            const extras = previous.gallery.slice(1).filter(src => sameCover || !src.startsWith('assets/images/gallery/'));
 
                             products[idx] = {
                                 ...products[idx],
@@ -830,7 +837,7 @@
                                 salePrice: saleNum,
                                 stock: stockNum,
                                 image: finalImage,
-                                gallery: nextGallery,
+                                gallery: [finalImage, ...extras],
                                 author: authorEl.value.trim() || 'Tủ sách HCMUE',
                                 publisher: pubEl.value.trim() || 'NXB ĐHSPTPHCM',
                                 description: descEl.value.trim(),
@@ -850,15 +857,11 @@
                             salePrice: saleNum,
                             stock: stockNum,
                             image: finalImage,
-                            gallery: [
-                                finalImage,
-                                'assets/images/placeholders/detail-pages.svg',
-                                'assets/images/placeholders/detail-back.svg'
-                            ],
+                            gallery: [finalImage],
                             author: authorEl.value.trim() || 'Tủ sách HCMUE',
                             publisher: pubEl.value.trim() || 'NXB ĐHSPTPHCM',
                             pages: 'Đang cập nhật',
-                            description: descEl.value.trim() || 'Học liệu chính thức tại Tủ sách HCMUE.',
+                            description: descEl.value.trim() || 'Học liệu tại Tủ sách HCMUE.',
                             featured: featuredEl.checked,
                             bestSeller: bestEl.checked,
                             soldCount: 0,
@@ -1139,7 +1142,7 @@
                            class="field-input"
                            id="order-search-input"
                            value="${UI.escapeHtml(state.orderQuery)}"
-                           placeholder="Tìm theo mã đơn, tên khách hàng, SĐT..."
+                           placeholder="Mã đơn, mã nhận, tên, SĐT..."
                            aria-label="Tìm kiếm đơn hàng">
                 </div>
             </div>
@@ -1157,6 +1160,10 @@
         renderOrdersTable(view.querySelector('#orders-table-host'));
     }
 
+    function waitingForCancellation(order) {
+        return order.isGuest && order.cancellation?.state === 'pending';
+    }
+
     function renderOrderStatusPills(host) {
         if (!host) return;
         const orders = Storage.getOrders();
@@ -1167,6 +1174,8 @@
 
         const tabs = [
             { key: 'all', label: 'Tất cả', count: orders.length },
+            { key: 'guest', label: 'Khách vãng lai', count: orders.filter(o => o.isGuest).length },
+            { key: 'cancel-request', label: 'Chờ duyệt hủy', count: orders.filter(waitingForCancellation).length },
             ...CONFIG.ORDER_STATUSES.map(st => ({
                 key: st.key,
                 label: st.label,
@@ -1195,8 +1204,11 @@
         if (!host) return;
         const orders = Storage.getOrders();
         const filtered = orders.filter(o => {
-            if (state.orderStatus !== 'all' && o.status !== state.orderStatus) return false;
-            return matchesSearch(state.orderQuery, [o.id, o.customerName, o.phone, o.customerEmail]);
+            const filter = state.orderStatus;
+            const match = filter === 'all' || filter === o.status || (filter === 'guest' && o.isGuest)
+                || (filter === 'cancel-request' && waitingForCancellation(o));
+            if (!match) return false;
+            return matchesSearch(state.orderQuery, [o.id, o.customerName, o.phone, o.customerEmail, o.pickupCode]);
         });
 
         if (filtered.length === 0) {
@@ -1231,30 +1243,36 @@
                     </thead>
                     <tbody>
                         ${filtered.map(order => {
-                            const st = UI.getStatusInfo(order.status);
+                            const st = UI.getStatusInfo(order.status, order);
+                            const { paid, balance } = Storage.paymentSummary(order);
+                            const cancelPending = waitingForCancellation(order);
                             return `
                                 <tr data-order-row="${UI.escapeHtml(order.id)}">
                                     <td>
                                         <strong>#${UI.escapeHtml(order.id)}</strong>
-                                        <div class="admin-cell-meta">${order.items.length} mặt hàng • ${order.paymentMethod === 'bank' ? 'Chuyển khoản' : 'COD'}</div>
+                                        <div class="admin-cell-meta">${order.deliveryMethod === 'pickup' ? 'Nhận tại trường' : 'Giao tận nơi'} · ${UI.paymentLabel(order)}</div>
+                                        ${order.deliveryMethod === 'pickup' || order.isGuest ? `<small>Đã trả: ${UI.formatVND(paid)} · Còn thu: ${UI.formatVND(balance)}</small>` : ''}
+                                        ${cancelPending ? '<div><span class="status-badge status--pending">Chờ duyệt hủy</span></div>' : ''}
                                     </td>
                                     <td>
                                         <div class="admin-cell-title">${UI.escapeHtml(order.customerName)}</div>
                                         <div class="admin-cell-meta">${UI.escapeHtml(order.phone || '')}</div>
+                                        ${order.isGuest ? '<small>Khách vãng lai</small>' : ''}
                                     </td>
                                     <td>${UI.escapeHtml(UI.formatDateTime(order.createdAt))}</td>
                                     <td><strong class="price-num" style="color:var(--cat-1);">${UI.escapeHtml(UI.formatVND(order.total))}</strong></td>
                                     <td>
                                         <select class="order-status-select ${UI.escapeHtml(st.badgeClass)}"
                                                 data-order-status-select="${UI.escapeHtml(order.id)}"
+                                                ${cancelPending || ['delivered', 'cancelled'].includes(order.status) ? 'disabled' : ''}
                                                 aria-label="Trạng thái đơn ${UI.escapeHtml(order.id)}">
-                                            ${CONFIG.ORDER_STATUSES.map(opt => `
-                                                <option value="${UI.escapeHtml(opt.key)}" ${order.status === opt.key ? 'selected' : ''}>${UI.escapeHtml(opt.label)}</option>
+                                            ${orderOptions(order).map(opt => `
+                                                <option value="${opt.key}" ${order.status === opt.key ? 'selected' : ''}>${UI.getStatusInfo(opt.key, order).label}</option>
                                             `).join('')}
                                         </select>
                                     </td>
                                     <td>
-                                        <button type="button" class="btn btn-sm btn-secondary" data-order-detail="${UI.escapeHtml(order.id)}">Xem chi tiết</button>
+                                        <button type="button" class="btn btn-sm btn-secondary" data-order-detail="${UI.escapeHtml(order.id)}">${cancelPending ? 'Xử lý yêu cầu hủy' : order.status === 'ready' ? 'Đối chiếu mã nhận' : 'Xem chi tiết'}</button>
                                     </td>
                                 </tr>
                             `;
@@ -1265,10 +1283,27 @@
         `;
 
         host.querySelectorAll('[data-order-status-select]').forEach(sel => {
-            sel.addEventListener('change', () => {
+            sel.addEventListener('change', async () => {
                 const orderId = sel.dataset.orderStatusSelect;
                 const nextStatus = sel.value;
-                updateOrderStatus(orderId, nextStatus, sel);
+                const order = filtered.find(o => o.id === orderId);
+                if (order.isGuest && ['delivered', 'cancelled'].includes(nextStatus)) {
+                    const { paid, balance } = Storage.paymentSummary(order);
+                    const cancel = nextStatus === 'cancelled';
+                    sel.value = order.status;
+                    const ok = await UI.confirmModal({
+                        title: cancel ? 'Hủy đơn và hoàn cọc?' : 'Xác nhận đã giao hàng?',
+                        message: cancel ? `Hoàn ${UI.formatVND(paid)} và trả sản phẩm về kho (mô phỏng).`
+                            : `Xác nhận đã giao đơn #${order.id} và thu đủ ${UI.formatVND(balance)} còn lại (mô phỏng).`,
+                        confirmText: cancel ? 'Hủy và hoàn cọc' : 'Đã thu đủ', cancelText: 'Quay lại', danger: cancel
+                    });
+                    if (!ok) return;
+                }
+                const error = updateOrderStatus(order, nextStatus);
+                if (error) {
+                    UI.toast(error, 'error');
+                    renderOrdersTable(host);
+                }
             });
         });
 
@@ -1277,30 +1312,74 @@
         });
     }
 
-    function updateOrderStatus(orderId, nextStatus, selectEl) {
-        const orders = Storage.getOrders();
-        const target = orders.find(o => o.id === orderId);
-        if (!target) return;
-
-        const nextInfo = UI.getStatusInfo(nextStatus);
-        target.status = nextInfo.key;
-        if (!Array.isArray(target.statusHistory)) target.statusHistory = [];
-        target.statusHistory.push({
-            status: nextInfo.key,
-            at: new Date().toISOString()
+    function orderOptions(order) {
+        const pickup = order.deliveryMethod === 'pickup';
+        return CONFIG.ORDER_STATUSES.filter(({ key }) => {
+            if (key === order.status) return true;
+            if (['delivered', 'cancelled'].includes(order.status)) return false;
+            if (order.isGuest && order.status === 'shipping') return ['delivered', 'cancelled'].includes(key);
+            if (order.isGuest && key === 'pending') return false;
+            if (!pickup) return key !== 'ready';
+            if (order.status === 'ready') return key === 'cancelled';
+            return ['confirmed', 'ready', 'cancelled'].includes(key);
         });
+    }
 
-        Storage.saveOrders(orders);
-
-        if (selectEl) {
-            selectEl.className = `order-status-select ${nextInfo.badgeClass}`;
+    function updateOrderStatus(order, nextStatus, code = '') {
+        if (!Auth.requireAdmin()) return 'Cần đăng nhập quản trị.';
+        const orders = Storage.getOrders();
+        const target = orders.find(o => o.id === order.id);
+        if (!target || target.status !== order.status || target.total !== order.total
+            || Storage.paymentSummary(target).paid !== Storage.paymentSummary(order).paid
+            || target.cancellation?.state !== order.cancellation?.state) {
+            return 'Đơn đã thay đổi. Hãy mở lại chi tiết đơn.';
+        }
+        if (waitingForCancellation(target) && nextStatus !== 'cancelled') return 'Hãy xử lý yêu cầu hủy trước.';
+        if (target.status === nextStatus) return 'Trạng thái đơn đã được cập nhật.';
+        if (target.deliveryMethod === 'pickup' && nextStatus === 'delivered') {
+            if (target.status !== 'ready') return 'Đơn chưa sẵn sàng nhận.';
+            if (!target.pickupCode || code.trim().toUpperCase() !== target.pickupCode) return 'Mã nhận sách không đúng.';
+        } else if (!orderOptions(target).some(opt => opt.key === nextStatus)) {
+            return 'Trạng thái không phù hợp với cách nhận sách.';
         }
 
-        renderOrderStatusPills(document.getElementById('orders-status-pills'));
-        if (state.orderStatus !== 'all' && state.orderStatus !== nextInfo.key) {
-            renderOrdersTable(document.getElementById('orders-table-host'));
+        const now = new Date().toISOString();
+        if (nextStatus === 'delivered') {
+            const { balance } = Storage.paymentSummary(target);
+            if (target.deliveryMethod === 'pickup') target.collectedAtPickup = balance;
+            else if (target.isGuest) target.collectedAtDelivery = balance;
+            target.paidAmount = target.total;
+            target.completedAt = now;
         }
-        UI.toast(`Đã cập nhật đơn #${orderId} → "${nextInfo.label}".`, 'success');
+        target.status = nextStatus;
+        if (!Array.isArray(target.statusHistory)) target.statusHistory = [];
+        target.statusHistory.push({ status: nextStatus, at: now });
+        const changes = { [CONFIG.STORAGE_KEYS.orders]: orders };
+        if (nextStatus === 'cancelled' && target.schemaVersion === 2) {
+            const products = Storage.getProducts();
+            for (const item of target.items) {
+                const product = products.find(p => p.id === item.productId);
+                if (product && Number.isSafeInteger(item.quantity) && item.quantity > 0) {
+                    product.stock += item.quantity;
+                    product.soldCount = Math.max(0, (Number(product.soldCount) || 0) - item.quantity);
+                }
+            }
+            changes[CONFIG.STORAGE_KEYS.products] = products;
+            if (waitingForCancellation(target)) {
+                target.cancellation.state = 'approved';
+                target.cancellation.decidedAt = now;
+            }
+            target.refundedAmount = target.paidAmount;
+            target.paidAmount = 0;
+        }
+        try {
+            Storage.saveBatch(changes);
+        } catch {
+            return 'Chưa lưu được trạng thái đơn. Hãy kiểm tra dung lượng trình duyệt.';
+        }
+        renderActiveView();
+        UI.toast(`Đơn #${order.id} → ${UI.getStatusInfo(nextStatus, target).label}`, 'success');
+        return '';
     }
 
     function openOrderDetailModal(orderId) {
@@ -1310,8 +1389,11 @@
             return;
         }
 
-        const st = UI.getStatusInfo(order.status);
-        const history = Array.isArray(order.statusHistory) ? order.statusHistory : [];
+        const st = UI.getStatusInfo(order.status, order);
+        const history = Array.isArray(order.statusHistory) ? order.statusHistory.filter(h => h?.status) : [];
+        const canCollect = order.deliveryMethod === 'pickup' && order.status === 'ready';
+        const { paid, balance } = Storage.paymentSummary(order);
+        const catalog = new Map(Storage.getProducts().map(p => [p.id, p.image]));
 
         UI.openModal({
             title: `Chi tiết đơn hàng #${order.id}`,
@@ -1325,17 +1407,37 @@
                         </div>
                         <p><strong>Khách hàng:</strong> ${UI.escapeHtml(order.customerName)} (${UI.escapeHtml(order.phone || '—')})</p>
                         ${order.customerEmail ? `<p><strong>Email:</strong> ${UI.escapeHtml(order.customerEmail)}</p>` : ''}
-                        <p><strong>Địa chỉ giao:</strong> ${UI.escapeHtml(order.address || '—')}</p>
-                        <p><strong>Thanh toán:</strong> ${order.paymentMethod === 'bank' ? 'Chuyển khoản ngân hàng' : 'Thanh toán khi nhận hàng (COD)'}</p>
+                        ${order.isGuest ? '<p>Khách vãng lai · Không tạo tài khoản</p>' : ''}
+                        ${UI.deliveryInfo(order)}
+                        <p><strong>Thanh toán:</strong> ${UI.paymentLabel(order)}</p>
+                        ${order.cancellation?.state === 'rejected' ? `<p>Từ chối hủy: ${UI.escapeHtml(order.cancellation.reason)}</p>` : ''}
                         <p><strong>Ghi chú:</strong> ${UI.escapeHtml(order.note || 'Không có')}</p>
                     </div>
 
+                    ${waitingForCancellation(order) ? `
+                        <form class="auth-form" id="decide-cancellation">
+                            <strong>Khách yêu cầu hủy đơn và hoàn cọc</strong>
+                            <button class="btn btn-danger" type="button" id="approve-cancel">Duyệt hủy · Hoàn ${UI.formatVND(paid)} và trả hàng về kho</button>
+                            <label class="field-label" for="cancel-reason">Lý do nếu từ chối (tối đa 200 ký tự)</label>
+                            <input class="field-input" id="cancel-reason" maxlength="200" required aria-describedby="cancel-error">
+                            <button class="btn btn-secondary" type="submit" id="reject-cancel">Từ chối yêu cầu hủy</button>
+                            <p class="field-error" id="cancel-error" role="alert"></p>
+                        </form>
+                    ` : ''}
+                    ${canCollect ? `
+                        <form id="pickup-verify" class="auth-form">
+                            <label class="field-label" for="pickup-code">Nhập mã khách xuất trình để giao sách</label>
+                            <input class="field-input" id="pickup-code" maxlength="9" placeholder="PK-XXXXXX" required autocomplete="off" aria-describedby="pickup-code-error">
+                            <p class="field-error" id="pickup-code-error" role="alert"></p>
+                            <button type="submit" class="btn btn-primary">${balance ? 'Xác nhận thu ' + UI.formatVND(balance) + ' và giao sách' : 'Đã trả đủ · Xác nhận giao sách'}</button>
+                        </form>
+                    ` : ''}
                     <div>
                         <h3 style="font-size:1rem;margin-bottom:8px;">Sản phẩm đã đặt (${order.items.length})</h3>
                         <div class="order-detail-items" id="order-modal-items">
                             ${order.items.map(item => `
                                 <div class="order-detail-item">
-                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(item.image || DEFAULT_PRODUCT_IMAGE))}" alt="${UI.escapeHtml(item.name)}" data-fallback-img>
+                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(catalog.get(item.productId) || DEFAULT_PRODUCT_IMAGE))}" alt="${UI.escapeHtml(item.name)}" data-fallback-img>
                                     <div>
                                         <div style="font-weight:700;">${UI.escapeHtml(item.name)}</div>
                                         <div style="font-size:0.78rem;color:var(--ink-muted);">${UI.escapeHtml(UI.formatVND(item.unitPrice))} × ${Number(item.quantity) || 1}</div>
@@ -1370,7 +1472,7 @@
                         ${history.length === 0 ? `<p style="color:var(--ink-muted);">Chưa ghi nhận mốc cập nhật.</p>` : `
                             <ul class="order-history-list">
                                 ${history.map(h => {
-                                    const hInfo = UI.getStatusInfo(h.status);
+                                    const hInfo = UI.getStatusInfo(h.status, order);
                                     return `
                                         <li>
                                             <span class="status-badge ${UI.escapeHtml(hInfo.badgeClass)}">${UI.escapeHtml(hInfo.label)}</span>
@@ -1387,6 +1489,48 @@
             onMount: (box, close) => {
                 attachImageFallbacks(box);
                 box.querySelector('[data-modal-close-btn]')?.addEventListener('click', close);
+                box.querySelector('#approve-cancel')?.addEventListener('click', () => {
+                    const error = updateOrderStatus(order, 'cancelled');
+                    if (error) box.querySelector('#cancel-error').textContent = error;
+                    else close();
+                });
+                box.querySelector('#decide-cancellation')?.addEventListener('submit', event => {
+                    event.preventDefault();
+                    if (!Auth.requireAdmin()) return;
+                    const reason = box.querySelector('#cancel-reason').value.trim();
+                    const error = box.querySelector('#cancel-error');
+                    if (!reason || reason.length > 200) {
+                        error.textContent = 'Nhập lý do từ chối, tối đa 200 ký tự.';
+                        return;
+                    }
+                    const orders = Storage.getOrders();
+                    const target = orders.find(o => o.id === order.id);
+                    if (!target || !waitingForCancellation(target) || target.status !== order.status) {
+                        error.textContent = 'Đơn đã thay đổi. Hãy mở lại chi tiết đơn.';
+                        return;
+                    }
+                    Object.assign(target.cancellation, { state: 'rejected', reason, decidedAt: new Date().toISOString() });
+                    try {
+                        Storage.saveOrders(orders);
+                    } catch {
+                        error.textContent = 'Chưa lưu được. Hãy kiểm tra dung lượng trình duyệt.';
+                        return;
+                    }
+                    close();
+                    renderActiveView();
+                    UI.toast('Đã từ chối yêu cầu hủy. Đơn vẫn được xử lý.', 'info');
+                });
+                box.querySelector('#pickup-verify')?.addEventListener('submit', event => {
+                    event.preventDefault();
+                    const input = box.querySelector('#pickup-code');
+                    const message = updateOrderStatus(order, 'delivered', input.value);
+                    if (message) {
+                        Validate.showFieldError(input, message);
+                        input.focus();
+                        return;
+                    }
+                    close();
+                });
             }
         });
     }
@@ -1523,7 +1667,7 @@
             ` : `
                 <div class="user-orders-modal-list">
                     ${orders.map(o => {
-                        const st = UI.getStatusInfo(o.status);
+                        const st = UI.getStatusInfo(o.status, o);
                         return `
                             <div class="user-order-mini">
                                 <div>
@@ -1576,6 +1720,44 @@
         }
     }
 
+    function renderFeedback(view) {
+        const rows = SketchShop.Feedback.list().sort((a, b) => Number(a.seen) - Number(b.seen) || new Date(b.updatedAt) - new Date(a.updatedAt));
+        const orders = new Map(Storage.getOrders().map(o => [o.id, o]));
+        const unread = rows.filter(r => !r.seen).length;
+        view.innerHTML = `
+            <div class="admin-section-head">
+                <div>
+                    <h2>Phản hồi · ${unread} chưa xem</h2>
+                    <p class="admin-section-sub">${TAB_META.feedback.subtitle}</p>
+                </div>
+            </div>
+            <section class="sketch-panel">
+                ${rows.map((r, index) => {
+                    const order = orders.get(r.orderId);
+                    const subject = r.productId === null ? 'Trải nghiệm đặt hàng'
+                        : order.items.find(i => i.productId === r.productId)?.name || 'Đánh giá sách';
+                    return `<article class="review" data-feedback-state="${r.seen ? 'seen' : 'unread'}">
+                        <div class="sketch-panel-head">
+                            <strong>${UI.escapeHtml(subject)} · ${r.rating}/5 ★</strong>
+                            <span class="status-badge ${r.seen ? 'status--delivered' : 'status--pending'}">${r.seen ? 'Đã xem' : 'Chưa xem'}</span>
+                        </div>
+                        <small>${r.sample ? 'Phản hồi mẫu · ' : ''}#${UI.escapeHtml(order.id)} · ${UI.escapeHtml(order.customerName)} · ${UI.formatDateTime(r.updatedAt)}</small>
+                        <p>${UI.escapeHtml(r.comment || 'Không có nhận xét bổ sung.')}</p>
+                        ${r.seen ? '' : `<button class="btn btn-secondary btn-sm" type="button" data-mark-seen="${index}">Đánh dấu đã xem</button>`}
+                    </article>`;
+                }).join('') || '<p>Chưa có phản hồi.</p>'}
+            </section>`;
+        view.querySelectorAll('[data-mark-seen]').forEach(button => {
+            button.addEventListener('click', () => {
+                if (!SketchShop.Feedback.markSeen(rows[button.dataset.markSeen])) {
+                    UI.toast('Phản hồi đã thay đổi hoặc chưa lưu được. Vui lòng kiểm tra lại.', 'warning');
+                }
+                updateSidebarCounts();
+                renderFeedback(view);
+            });
+        });
+    }
+
     // Điều phối render theo tab
     function renderActiveView() {
         const view = document.getElementById('admin-view');
@@ -1590,6 +1772,9 @@
                 break;
             case 'orders':
                 renderOrdersSection(view);
+                break;
+            case 'feedback':
+                renderFeedback(view);
                 break;
             case 'users':
                 renderUsersSection(view);
@@ -1646,13 +1831,19 @@
         document.getElementById('btn-reset-demo')?.addEventListener('click', async () => {
             const ok = await UI.confirmModal({
                 title: 'Khôi phục dữ liệu mẫu',
-                message: 'Thao tác này sẽ khôi phục toàn bộ sản phẩm, danh mục, đơn hàng và người dùng về dữ liệu mẫu ban đầu (giữ nguyên phiên đăng nhập quản trị). Tiếp tục?',
+                message: 'Xóa thay đổi về sản phẩm, danh mục, tài khoản, đơn, giỏ, dự toán và phản hồi trên trình duyệt này để nạp lại dữ liệu mẫu. Giữ phiên quản trị. Không thể hoàn tác.',
                 confirmText: 'Khôi phục dữ liệu',
                 danger: true
             });
             if (!ok) return;
 
-            Storage.resetDemoData({ keepAdminSession: true });
+            if (!Auth.requireAdmin()) return;
+            try {
+                Storage.resetDemoData({ keepAdminSession: true });
+            } catch {
+                UI.toast('Không thể đặt lại dữ liệu. Hãy kiểm tra dung lượng trình duyệt.', 'error');
+                return;
+            }
             state.productQuery = '';
             state.productCategory = 'all';
             state.orderStatus = 'all';
@@ -1668,10 +1859,12 @@
         });
 
         window.addEventListener('storage', (e) => {
+            if (e.key === CONFIG.STORAGE_KEYS.currentUser && !Auth.requireAdmin()) return;
             const watched = [
                 CONFIG.STORAGE_KEYS.products,
                 CONFIG.STORAGE_KEYS.categories,
                 CONFIG.STORAGE_KEYS.orders,
+                CONFIG.STORAGE_KEYS.feedback,
                 CONFIG.STORAGE_KEYS.users
             ];
             if (watched.includes(e.key)) {

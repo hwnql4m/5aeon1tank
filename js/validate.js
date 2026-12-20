@@ -21,8 +21,12 @@
         return '';
     }
 
+    function normalizePhone(value) {
+        return String(value || '').replace(/[\s.-]/g, '').replace(/^\+84/, '0');
+    }
+
     function validatePhone(value) {
-        const cleaned = String(value || '').trim().replace(/\s+/g, '');
+        const cleaned = normalizePhone(value);
         if (!cleaned) return 'Vui lòng nhập số điện thoại.';
         if (!PHONE_REGEX.test(cleaned)) return 'Số điện thoại phải gồm đúng 10 chữ số và bắt đầu bằng số 0.';
         return '';
@@ -88,6 +92,7 @@
     SketchShop.Validate = {
         validateName,
         validateEmail,
+        normalizePhone,
         validatePhone,
         validatePassword,
         validateConfirmPassword,

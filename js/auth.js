@@ -33,6 +33,27 @@
         };
     }
 
+    function phoneError(value, exceptId) {
+        const error = Validate.validatePhone(value);
+        if (error) return error;
+        const phone = Validate.normalizePhone(value);
+        const taken = [CONFIG.ADMIN, ...Storage.getUsers()].some(u =>
+            u.id !== exceptId && Validate.normalizePhone(u.phone) === phone);
+        return taken ? 'Số điện thoại này đã được sử dụng.' : '';
+    }
+
+    function findAccount(identifier) {
+        const input = String(identifier || '').trim().toLowerCase();
+        const isEmail = input.includes('@');
+        const error = isEmail ? Validate.validateEmail(input) : Validate.validatePhone(input);
+        if (error) return { error: 'Vui lòng nhập email hoặc số điện thoại hợp lệ.' };
+        const phone = Validate.normalizePhone(input);
+        const matches = [CONFIG.ADMIN, ...Storage.getUsers()].filter(u => isEmail
+            ? u.email.toLowerCase() === input : Validate.normalizePhone(u.phone) === phone);
+        if (matches.length > 1) return { error: 'Số điện thoại bị trùng. Hãy dùng email đăng nhập.' };
+        return matches.length ? { user: matches[0] } : { error: 'Không tìm thấy tài khoản.' };
+    }
+
     function register({ name, email, phone, password, confirmPassword }) {
         const errors = {};
         const normEmail = String(email || '').trim().toLowerCase();
@@ -50,7 +71,7 @@
             errors.email = 'Email này đã được đăng ký tài khoản.';
         }
 
-        const phoneErr = Validate.validatePhone(phone);
+        const phoneErr = phoneError(phone);
         if (phoneErr) errors.phone = phoneErr;
 
         const passErr = Validate.validatePassword(password);
@@ -68,7 +89,7 @@
             id: Storage.generateId('usr'),
             name: String(name).trim(),
             email: normEmail,
-            phone: String(phone).trim().replace(/\s+/g, ''),
+            phone: Validate.normalizePhone(phone),
             password: String(password),
             address: '',
             role: 'customer',
@@ -78,39 +99,22 @@
         };
 
         users.push(newUser);
-        Storage.saveUsers(users);
-
         const session = toSessionUser(newUser);
-        Storage.setCurrentUser(session);
+        try {
+            Storage.saveBatch({ [CONFIG.STORAGE_KEYS.users]: users, [CONFIG.STORAGE_KEYS.currentUser]: session });
+        } catch {
+            return { ok: false, errors: {}, error: 'Chưa lưu được tài khoản. Hãy kiểm tra dung lượng trình duyệt.' };
+        }
         return { ok: true, user: session };
     }
 
-    function login(email, password) {
+    function login(identifier, password) {
         const errors = {};
-        const normEmail = String(email || '').trim().toLowerCase();
-
-        const emailErr = Validate.validateEmail(email);
-        if (emailErr) errors.email = emailErr;
+        const { user, error } = findAccount(identifier);
+        if (error) errors.email = error;
         if (!password) errors.password = 'Vui lòng nhập mật khẩu.';
+        if (Object.keys(errors).length > 0) return { ok: false, errors };
 
-        if (Object.keys(errors).length > 0) {
-            return { ok: false, errors };
-        }
-
-        // Kiểm tra tài khoản admin
-        if (normEmail === CONFIG.ADMIN.email.toLowerCase()) {
-            if (String(password) !== CONFIG.ADMIN.password) {
-                return { ok: false, errors: { password: 'Mật khẩu quản trị không đúng.' } };
-            }
-            const adminSession = toSessionUser(CONFIG.ADMIN);
-            Storage.setCurrentUser(adminSession);
-            return { ok: true, user: adminSession, isAdmin: true };
-        }
-
-        const user = Storage.getUserByEmail(normEmail);
-        if (!user) {
-            return { ok: false, errors: { email: 'Không tìm thấy tài khoản với email này.' } };
-        }
         if (user.locked) {
             return {
                 ok: false,
@@ -123,7 +127,7 @@
 
         const session = toSessionUser(user);
         Storage.setCurrentUser(session);
-        return { ok: true, user: session, isAdmin: false };
+        return { ok: true, user: session, isAdmin: user === CONFIG.ADMIN };
     }
 
     function logout(redirectTo = 'index.html') {
@@ -152,7 +156,7 @@
     function requireAdmin() {
         const current = Storage.getCurrentUser();
         if (!current || current.role !== 'admin') {
-            window.location.replace(CONFIG.pageUrl('login.html?redirect=admin.html'));
+            window.location.replace(CONFIG.pageUrl(current ? 'account.html' : 'login.html?redirect=admin.html'));
             return false;
         }
         return true;
@@ -165,12 +169,12 @@
         const errors = {};
         const nameErr = Validate.validateName(name);
         if (nameErr) errors.name = nameErr;
-        const phoneErr = Validate.validatePhone(phone);
+        const phoneErr = phoneError(phone, current.id);
         if (phoneErr) errors.phone = phoneErr;
         if (Object.keys(errors).length > 0) return { ok: false, errors };
 
         const cleanName = String(name).trim();
-        const cleanPhone = String(phone).trim().replace(/\s+/g, '');
+        const cleanPhone = Validate.normalizePhone(phone);
         const cleanAddr = String(address || '').trim();
 
         if (current.role !== 'admin') {
@@ -235,6 +239,101 @@
     }
 
     // Trang đăng nhập
+    function wirePasswordReset(loginInput) {
+        const dialog = document.getElementById('reset-dialog');
+        const form = document.getElementById('reset-form');
+        const identifier = document.getElementById('reset-identifier');
+        const send = document.getElementById('send-otp');
+        const fields = document.getElementById('reset-fields');
+        const hint = document.getElementById('otp-hint');
+        const input = document.getElementById('otp-code');
+        const error = document.getElementById('reset-error');
+        // ponytail: mã demo chỉ sống trong hộp thoại; OTP thật cần xác minh ngoài trình duyệt.
+        let challenge;
+        let timeout;
+
+        function invalidate(reason = '') {
+            clearTimeout(timeout);
+            challenge = null;
+            input.value = hint.textContent = '';
+            hint.hidden = true;
+            error.textContent = reason;
+        }
+
+        document.getElementById('forgot-password').addEventListener('click', () => {
+            identifier.value = loginInput.value;
+            dialog.showModal();
+        });
+        document.getElementById('close-reset').addEventListener('click', () => dialog.close());
+        function restart() {
+            invalidate();
+            fields.hidden = true;
+            send.textContent = 'Tạo mã xác minh';
+        }
+        dialog.addEventListener('close', () => {
+            form.reset();
+            restart();
+        });
+        identifier.addEventListener('input', restart);
+        send.addEventListener('click', () => {
+            const { user } = findAccount(identifier.value);
+            if (!Storage.isDemoUser(user) || user.locked) {
+                invalidate('Hãy dùng email hoặc SĐT của tài khoản khách mẫu đang hoạt động.');
+                return;
+            }
+            const last = challenge?.code;
+            invalidate();
+            let code;
+            do {
+                code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, '0');
+            } while (code === last);
+            challenge = { code, userId: user.id, expires: Date.now() + 90000, attempts: 5 };
+            timeout = setTimeout(() => invalidate('Mã đã hết hạn. Hãy gửi lại mã.'), 90000);
+            hint.innerHTML = `Mã OTP mô phỏng: <strong id="demo-otp">${code}</strong> · hiệu lực 90 giây.`;
+            fields.hidden = hint.hidden = false;
+            send.textContent = 'Gửi lại mã';
+            input.focus();
+        });
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (fields.hidden) return send.click();
+            if (!challenge || Date.now() >= challenge.expires) {
+                invalidate('Mã đã hết hạn hoặc không còn hiệu lực. Hãy gửi lại mã.');
+                return;
+            }
+            if (input.value.trim() !== challenge.code) {
+                if (--challenge.attempts === 0) invalidate('Đã hết lượt thử. Hãy gửi lại mã.');
+                else error.textContent = `Sai mã xác minh. Còn ${challenge.attempts} lượt thử.`;
+                return;
+            }
+            const password = document.getElementById('reset-password').value;
+            const confirm = document.getElementById('reset-confirm').value;
+            const issue = Validate.validatePassword(password) || Validate.validateConfirmPassword(password, confirm);
+            if (issue) {
+                error.textContent = issue;
+                return;
+            }
+            const users = Storage.getUsers();
+            const user = users.find(u => u.id === challenge.userId);
+            if (!Storage.isDemoUser(user) || user.locked || findAccount(identifier.value).user?.id !== user.id) {
+                invalidate('Tài khoản mẫu không còn hợp lệ.');
+                return;
+            }
+            user.password = password;
+            try {
+                Storage.saveUsers(users);
+            } catch {
+                error.textContent = 'Không thể lưu mật khẩu. Hãy kiểm tra dung lượng trình duyệt.';
+                return;
+            }
+            invalidate();
+            loginInput.value = identifier.value;
+            dialog.close();
+            document.getElementById('login-password').focus();
+            UI.toast('Đã đổi mật khẩu. Hãy đăng nhập lại.', 'success');
+        });
+    }
+
     function initLoginPage() {
         const form = document.getElementById('login-form');
         if (!form) return;
@@ -254,8 +353,60 @@
         }
 
         const emailInput = document.getElementById('login-email');
+        wirePasswordReset(emailInput);
         const passInput = document.getElementById('login-password');
         const generalErr = document.getElementById('login-general-error');
+
+        document.getElementById('reset-demo-data').addEventListener('click', () => {
+            UI.openModal({
+                title: 'Khôi phục dữ liệu mẫu',
+                width: 480,
+                contentHtml: `
+                    <div class="auth-form">
+                        <p>Quên mật khẩu? Chỉ đặt lại mật khẩu của khách mẫu, giữ nguyên giỏ hàng, đơn và các tài khoản khác.</p>
+                        <button class="btn btn-primary" type="button" id="restore-demo-password">Khôi phục mật khẩu khách mẫu</button>
+                        <button class="btn btn-secondary" type="button" id="restore-demo-all">Đặt lại toàn bộ cửa hàng…</button>
+                    </div>`,
+                onMount(box, close) {
+                    box.querySelector('#restore-demo-password').addEventListener('click', () => {
+                        close();
+                        try {
+                            const email = Storage.restoreDemoPassword();
+                            if (!email) {
+                                generalErr.textContent = 'Không tìm thấy khách mẫu. Bạn có thể đặt lại toàn bộ cửa hàng.';
+                                return;
+                            }
+                            Validate.clearFormErrors(form);
+                            emailInput.value = email;
+                            passInput.value = '';
+                            passInput.focus();
+                            UI.toast('Đã khôi phục mật khẩu ban đầu cho khách mẫu.', 'success');
+                        } catch {
+                            generalErr.textContent = 'Chưa lưu được mật khẩu. Vui lòng kiểm tra dung lượng trình duyệt.';
+                        }
+                    });
+                    box.querySelector('#restore-demo-all').addEventListener('click', async () => {
+                        close();
+                        const ok = await UI.confirmModal({
+                            title: 'Đặt lại toàn bộ cửa hàng?',
+                            message: 'Thao tác này xóa tài khoản tự tạo, đơn, giỏ, dự toán và phản hồi trên trình duyệt này, rồi nạp lại dữ liệu mẫu. Không thể hoàn tác.',
+                            confirmText: 'Xóa và nạp lại mẫu',
+                            danger: true
+                        });
+                        if (!ok) return;
+                        try {
+                            Storage.resetDemoData({ keepAdminSession: false });
+                            form.reset();
+                            Validate.clearFormErrors(form);
+                            UI.updateCartBadge();
+                            UI.toast('Đã khôi phục toàn bộ dữ liệu mẫu.', 'success');
+                        } catch {
+                            generalErr.textContent = 'Không thể đặt lại cửa hàng. Hãy kiểm tra dung lượng trình duyệt.';
+                        }
+                    });
+                }
+            });
+        });
 
         [emailInput, passInput].forEach(el => {
             el.addEventListener('input', () => {
@@ -324,7 +475,7 @@
                 Object.entries(res.errors).forEach(([key, msg]) => {
                     if (fields[key]) Validate.showFieldError(fields[key], msg);
                 });
-                UI.toast('Vui lòng kiểm tra lại các trường báo lỗi.', 'error');
+                UI.toast(res.error || 'Vui lòng kiểm tra lại các trường báo lỗi.', 'error');
                 return;
             }
 
@@ -337,16 +488,16 @@
     function initAccountPage() {
         const root = document.getElementById('account-app');
         if (!root) return;
-        if (!requireLogin('account.html')) return;
+        if (!requireLogin('account.html' + window.location.hash)) return;
 
         const current = Storage.getCurrentUser();
-        const dbUser = current.role === 'admin' ? CONFIG.ADMIN : (Storage.getUserById(current.id) || current);
         const initialTab = window.location.hash === '#orders' ? 'orders' : 'profile';
 
         function render(activeTab = initialTab) {
             const freshSession = Storage.getCurrentUser() || current;
             const freshUser = freshSession.role === 'admin' ? CONFIG.ADMIN : (Storage.getUserById(freshSession.id) || freshSession);
             const orders = Storage.getOrdersByUser(freshSession.id, freshSession.email);
+            const feedback = SketchShop.Feedback.list();
             const avatarLetters = freshUser.name.trim().split(/\s+/).map(p => p[0]).slice(0, 2).join('').toUpperCase();
 
             root.innerHTML = `
@@ -447,7 +598,7 @@
                                 </div>
                             ` : `
                                 <div style="display:grid;gap:14px;" id="account-orders-list">
-                                    ${orders.map(o => renderOrderCard(o)).join('')}
+                                    ${orders.map(o => renderOrderCard(o, feedback)).join('')}
                                 </div>
                             `}
                         </div>
@@ -456,11 +607,13 @@
             `;
 
             wireAccountEvents();
+            SketchShop.Feedback.wire(root);
         }
 
-        function renderOrderCard(order) {
-            const st = UI.getStatusInfo(order.status);
-            const flow = ['pending', 'confirmed', 'shipping', 'delivered'];
+        function renderOrderCard(order, feedback) {
+            const pickup = order.deliveryMethod === 'pickup';
+            const st = UI.getStatusInfo(order.status, order);
+            const flow = ['pending', 'confirmed', pickup ? 'ready' : 'shipping', 'delivered'];
             const currentIdx = flow.indexOf(order.status);
 
             return `
@@ -476,7 +629,7 @@
                     ${order.status === 'cancelled' ? '' : `
                         <div class="order-stepper" aria-label="Tiến trình giao hàng">
                             ${flow.map((k, idx) => {
-                                const info = UI.getStatusInfo(k);
+                                const info = UI.getStatusInfo(k, order);
                                 return `<span class="order-step-dot ${currentIdx >= idx ? 'is-done' : ''}">${UI.escapeHtml(info.label)}</span>`;
                             }).join('')}
                         </div>
@@ -484,19 +637,29 @@
 
                     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
                         <span style="font-size:0.9rem;">${order.items.length} mặt hàng • Tổng: <strong style="color:var(--cat-1);">${UI.formatVND(order.total)}</strong></span>
-                        <span style="font-size:0.84rem;color:var(--ink-muted);">${order.paymentMethod === 'bank' ? 'Chuyển khoản' : 'COD'}</span>
+                        <span style="font-size:0.84rem;color:var(--ink-muted);">${UI.paymentLabel(order)}</span>
                     </div>
 
+                    ${UI.pickupInfo(order)}
+                    ${feedback.some(r => r.orderId === order.id && r.productId === null) ? `
+                        <a class="edit-survey" href="checkout.html?orderId=${encodeURIComponent(order.id)}">Chỉnh sửa góp ý đặt hàng</a>
+                    ` : ''}
                     <details>
-                        <summary style="font-weight:700;font-size:0.875rem;cursor:pointer;">Xem chi tiết sản phẩm &amp; giao hàng</summary>
+                        <summary style="font-weight:700;font-size:0.875rem;cursor:pointer;">Xem chi tiết sản phẩm &amp; giao nhận</summary>
                         <div style="margin-top:10px;padding-top:10px;border-top:1.5px dashed var(--border-soft);display:grid;gap:6px;font-size:0.875rem;">
-                            <p><strong>Giao đến:</strong> ${UI.escapeHtml(order.customerName)} (${UI.escapeHtml(order.phone)}) – ${UI.escapeHtml(order.address)}</p>
+                            <p><strong>Người nhận:</strong> ${UI.escapeHtml(order.customerName)} (${UI.escapeHtml(order.phone)})${pickup ? '' : ' – ' + UI.escapeHtml(order.address)}</p>
                             ${order.note ? `<p><strong>Ghi chú:</strong> ${UI.escapeHtml(order.note)}</p>` : ''}
                             <ul style="padding-left:18px;margin:4px 0;">
                                 ${order.items.map(i => `<li>${UI.escapeHtml(i.name)} × ${i.quantity} — <strong>${UI.formatVND(i.lineTotal)}</strong></li>`).join('')}
                             </ul>
                         </div>
                     </details>
+                    ${order.status === 'delivered' ? `
+                        <details class="order-reviews">
+                            <summary>Đánh giá sách đã nhận</summary>
+                            ${order.items.map(item => SketchShop.Feedback.editor(order, item, feedback)).join('')}
+                        </details>
+                    ` : ''}
                 </article>
             `;
         }
@@ -570,6 +733,13 @@
             }
         }
 
+        global.addEventListener('storage', event => {
+            if (event.key === CONFIG.STORAGE_KEYS.currentUser && Storage.getCurrentUser()?.id !== current.id) {
+                global.location.reload();
+            } else if (event.key === CONFIG.STORAGE_KEYS.orders && global.location.hash === '#orders') {
+                render('orders');
+            }
+        });
         render(initialTab);
     }
 

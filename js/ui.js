@@ -4,6 +4,7 @@
 
     const SketchShop = global.SketchShop || (global.SketchShop = {});
     const { CONFIG, Storage } = SketchShop;
+    const settings = CONFIG.IN_LAB ? global.sessionStorage : global.localStorage;
 
     // Định dạng tiền & ngày
     function formatVND(amount) {
@@ -229,7 +230,7 @@
     function applyTheme(theme) {
         const next = theme === 'dark' ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', next);
-        localStorage.setItem(CONFIG.STORAGE_KEYS.theme, next);
+        settings.setItem(CONFIG.STORAGE_KEYS.theme, next);
         document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
             const isDark = next === 'dark';
             btn.setAttribute('aria-pressed', String(isDark));
@@ -239,7 +240,7 @@
     }
 
     function initTheme() {
-        const saved = localStorage.getItem(CONFIG.STORAGE_KEYS.theme) || 'light';
+        const saved = settings.getItem(CONFIG.STORAGE_KEYS.theme) || 'light';
         applyTheme(saved);
     }
 
@@ -258,8 +259,44 @@
         return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2m-7.07-15.07 1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>`;
     }
 
-    function getStatusInfo(statusKey) {
+    function getStatusInfo(statusKey, order) {
+        if (statusKey === 'delivered' && order?.deliveryMethod === 'pickup') {
+            return { key: 'delivered', label: 'Đã nhận sách', badgeClass: 'status--delivered' };
+        }
         return CONFIG.ORDER_STATUSES.find(s => s.key === statusKey) || CONFIG.ORDER_STATUSES[0];
+    }
+
+    function paymentLabel(order) {
+        if (order.paymentMethod === 'deposit') return 'Đặt cọc (mô phỏng)';
+        if (order.paymentMethod === 'bank') return 'Chuyển khoản ngân hàng';
+        return order.deliveryMethod === 'pickup' ? 'Thanh toán tại điểm nhận' : 'Thanh toán khi nhận hàng (COD)';
+    }
+
+    function pickupInfo(order) {
+        if (order.deliveryMethod !== 'pickup') return '';
+        const { paid, balance } = Storage.paymentSummary(order);
+        return `<div class="pickup-ticket">
+            <strong>Nhận tại trường · ${escapeHtml(order.pickupPoint)}</strong>
+            <span>Khung giờ: ${escapeHtml(order.pickupSlot)}</span>
+            ${order.status === 'cancelled' ? '<span>Đã hủy · Mã hết hiệu lực</span>' : `
+                <span>Mã nhận sách: <strong class="pickup-code">${escapeHtml(order.pickupCode)}</strong></span>
+                <span>Đã trả: ${formatVND(paid)} · Còn trả: <strong>${formatVND(balance)}</strong></span>
+                ${order.status === 'delivered' && Number.isSafeInteger(order.collectedAtPickup)
+                    ? `<span>Đã thu tại điểm nhận: ${formatVND(order.collectedAtPickup)}</span>` : ''}
+            `}
+        </div>`;
+    }
+
+    function deliveryInfo(order) {
+        const { paid, balance } = Storage.paymentSummary(order);
+        const address = `<p><strong>Địa chỉ:</strong> ${escapeHtml(order.address || '—')}</p>`;
+        const amounts = order.isGuest && order.status !== 'cancelled' ? `
+            <div class="pickup-ticket">
+                <span>Đã trả: ${formatVND(paid)} · Còn trả: <strong>${formatVND(balance)}</strong></span>
+                ${order.collectedAtDelivery ? `<span>Đã thu khi giao: ${formatVND(order.collectedAtDelivery)}</span>` : ''}
+            </div>` : '';
+        const refund = order.refundedAmount ? `<p>Đã hoàn (mô phỏng): <strong>${formatVND(order.refundedAmount)}</strong></p>` : '';
+        return (pickupInfo(order) || address + amounts) + refund;
     }
 
     // Cập nhật số lượng giỏ hàng
@@ -393,6 +430,8 @@
                 <nav class="header-nav" id="main-nav" aria-label="Điều hướng chính">
                     <a href="${CONFIG.pageUrl('index.html')}" ${activePage === 'home' ? 'aria-current="page"' : ''}>Trang chủ</a>
                     <a href="${CONFIG.pageUrl('shop.html')}" ${activePage === 'shop' ? 'aria-current="page"' : ''}>Cửa hàng</a>
+                    <a href="${CONFIG.pageUrl('semester.html')}" ${activePage === 'semester' ? 'aria-current="page"' : ''}>Tủ sách học kỳ</a>
+                    <a href="${CONFIG.pageUrl('checkout.html?lookup=1')}" ${activePage === 'checkout' && global.location.search === '?lookup=1' ? 'aria-current="page"' : ''}>Tra cứu đơn</a>
                 </nav>
 
                 <form class="header-search" role="search" aria-label="Tìm kiếm giáo trình và văn phòng phẩm">
@@ -444,7 +483,7 @@
         host.querySelectorAll('[data-theme-toggle]').forEach(btn => {
             btn.addEventListener('click', toggleTheme);
         });
-        applyTheme(localStorage.getItem(CONFIG.STORAGE_KEYS.theme) || 'light');
+        applyTheme(settings.getItem(CONFIG.STORAGE_KEYS.theme) || 'light');
 
         const accountMenu = host.querySelector('.account-menu');
         if (accountMenu) {
@@ -607,6 +646,11 @@
                         <a href="${CONFIG.pageUrl('cart.html')}">Giỏ hàng</a>
                         <a href="${CONFIG.pageUrl('account.html')}">Tài khoản</a>
                         <a href="${CONFIG.pageUrl('login.html')}">Đăng nhập</a>
+                        <a href="${CONFIG.pageUrl('semester.html')}">Tủ sách học kỳ</a>
+                        <a href="${CONFIG.pageUrl('checkout.html?lookup=1')}">Tra cứu đơn khách</a>
+                        ${CONFIG.IN_LAB ? '' : `<a href="${CONFIG.pageUrl('thuyet-trinh.html')}">Thuyết trình</a>`}
+                        <a href="${CONFIG.pageUrl('policies.html#terms')}">Điều khoản</a>
+                        <a href="${CONFIG.pageUrl('policies.html#privacy')}">Chính sách bảo mật</a>
                     </nav>
                 </div>
                 <details class="footer-team-details">
@@ -640,9 +684,68 @@
         }
     });
 
+    // Chỉ trong khung thực hành. Giữ nguyên nút, listener, mã sản phẩm và quyền thao tác.
+    if (CONFIG.IN_LAB) {
+        const send = data => global.parent.postMessage(data, global.origin === 'null' ? '*' : global.origin);
+        let button;
+        let original;
+        const restore = () => {
+            if (!button?.isConnected) return;
+            button.textContent = original.text;
+            button.className = original.classes;
+            if (original.style === null) button.removeAttribute('style');
+            else button.setAttribute('style', original.style);
+        };
+        const highlight = () => {
+            button.style.outline = '3px dashed #1572bc';
+            button.style.outlineOffset = '3px';
+        };
+        global.addEventListener('message', event => {
+            if (event.source !== global.parent || event.origin !== global.origin) return;
+            const data = event.data;
+            if (data?.lab === 'restore') return restore();
+            if (data?.lab === 'control') {
+                restore();
+                const selectors = [
+                    '#btn-buy-now', '#btn-place-order', '#apply-suggestion', '#add-semester', '[data-add-cart]',
+                    'form button.btn[type="submit"]', '#lookup-form button', '#btn-view-all-orders', 'main button.btn'
+                ];
+                button = selectors.map(s => document.querySelector(s + ':enabled')).find(b =>
+                    b?.offsetWidth && !b.children.length && b.textContent.trim());
+                if (!button) return send({ lab: 'control', html: '' });
+                original = { text: button.textContent, classes: button.className, style: button.getAttribute('style') };
+                const radius = getComputedStyle(button).borderRadius;
+                highlight();
+                button.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+                send({ lab: 'control', html: `<button class="${original.classes}"\n        style="border-radius: ${radius};">\n    ${escapeHtml(original.text.trim())}\n</button>` });
+            }
+            if (data?.lab !== 'appearance' || !button?.isConnected) return;
+            if (typeof data.label !== 'string' || !data.label.trim() || data.label.length > 80
+                || !/^btn( btn-(?:primary|secondary|accent|sm|block|ghost|danger))*$/.test(data.classes)) return;
+            restore();
+            highlight();
+            button.textContent = data.label;
+            button.className = data.classes;
+            for (const key of ['color', 'backgroundColor', 'borderColor', 'borderRadius', 'fontWeight']) {
+                if (typeof data[key] === 'string' && data[key]) button.style[key] = data[key];
+            }
+        });
+        global.addEventListener('keydown', event => {
+            if (event.defaultPrevented || event.ctrlKey || event.altKey || event.metaKey || event.isComposing
+                || event.target.closest('input, select, textarea, [contenteditable], dialog, [role="dialog"]')) return;
+            if (!['ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'c', 'n'].includes(event.key)) return;
+            event.preventDefault();
+            send({ lab: 'key', key: event.key, shift: event.shiftKey });
+        });
+    }
+
     // Tự render Header/Footer khi tải trang
     document.addEventListener('DOMContentLoaded', () => {
         const page = document.body?.dataset?.page || '';
+        if (CONFIG.IN_LAB) {
+            document.getElementById('btn-presentation')?.remove();
+            document.querySelectorAll('.auth-policies a').forEach(link => link.removeAttribute('target'));
+        }
         initTheme();
         if (page !== 'admin') {
             if (document.getElementById('site-header')) renderHeader(page);
@@ -664,6 +767,9 @@
         initTheme,
         toggleTheme,
         getStatusInfo,
+        paymentLabel,
+        pickupInfo,
+        deliveryInfo,
         updateCartBadge,
         renderProductCard,
         renderHeader,

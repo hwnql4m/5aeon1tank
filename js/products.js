@@ -391,6 +391,7 @@
         if (!root) return;
 
         function renderProductNotFound() {
+            document.getElementById('product-reviews').hidden = true;
             document.title = 'Không tìm thấy sản phẩm | Tủ sách HCMUE';
             if (breadcrumbEl) {
                 breadcrumbEl.innerHTML = `
@@ -454,6 +455,8 @@
                 ? rawGallery
                 : [String(product.image || 'assets/doodles/book-doodle.svg')];
 
+            const imageLabel = (src, idx) => src.endsWith('-studio.webp') ? 'Minh họa góc học tập'
+                : src.endsWith('-note.webp') ? 'Phiếu thông tin' : `Ảnh ${idx + 1}`;
             const effectivePrice = Storage.getEffectivePrice(product);
             const originalPrice = Number(product.price) || 0;
             const hasSale = Boolean(product.salePrice)
@@ -482,9 +485,9 @@
                                 <button type="button"
                                         class="thumb-btn${idx === 0 ? ' is-active' : ''}"
                                         data-thumb-src="${UI.escapeHtml(CONFIG.assetUrl(src))}"
-                                        aria-label="Xem ảnh ${idx + 1} của ${UI.escapeHtml(product.name)}"
+                                        aria-label="${imageLabel(src, idx)} · ${UI.escapeHtml(product.name)}"
                                         aria-pressed="${idx === 0 ? 'true' : 'false'}">
-                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(src))}" alt="${UI.escapeHtml(product.name)} – ảnh ${idx + 1}">
+                                    <img src="${UI.escapeHtml(CONFIG.assetUrl(src))}" alt="">
                                 </button>
                             `).join('')}
                         </div>
@@ -536,7 +539,7 @@
                                        id="detail-qty-input"
                                        min="1"
                                        max="${Math.max(1, stock)}"
-                                       value="1"
+                                       value="${clampQuantity(document.getElementById('detail-qty-input')?.value, stock)}"
                                        aria-label="Số lượng sản phẩm"
                                        ${outOfStock ? 'disabled' : ''}>
                                 <button type="button" id="detail-qty-plus" aria-label="Tăng số lượng" ${outOfStock ? 'disabled' : ''}>+</button>
@@ -556,6 +559,7 @@
 
             wireDetailEvents(product, stock);
             renderRelatedProducts(product, catMap);
+            SketchShop.Feedback.renderProduct(product.id);
         }
 
         function wireDetailEvents(product, stock) {
@@ -575,6 +579,7 @@
                     if (!nextSrc) return;
 
                     mainImg.src = nextSrc;
+                    mainImg.alt = btn.getAttribute('aria-label');
                     thumbsHost.querySelectorAll('.thumb-btn').forEach(thumb => {
                         const active = thumb === btn;
                         thumb.classList.toggle('is-active', active);
@@ -619,10 +624,8 @@
                 if (stock <= 0) return;
                 const qty = clampQuantity(qtyInput?.value, stock);
                 if (qtyInput) qtyInput.value = String(qty);
-                const ok = Cart.addToCart(product.id, qty);
-                if (ok) {
-                    global.location.href = CONFIG.pageUrl('cart.html');
-                }
+                const params = new URLSearchParams({ mode: 'BUY_NOW', productId: product.id, quantity: qty });
+                global.location.href = CONFIG.pageUrl(`checkout.html?${params}`);
             });
         }
 
@@ -642,6 +645,9 @@
         global.addEventListener('storage', (e) => {
             if (e.key === CONFIG.STORAGE_KEYS.products || e.key === CONFIG.STORAGE_KEYS.categories) {
                 render();
+            } else if (e.key === CONFIG.STORAGE_KEYS.feedback) {
+                const id = new URLSearchParams(global.location.search).get('id');
+                if (Storage.getProductById(id)) SketchShop.Feedback.renderProduct(id);
             }
         });
 

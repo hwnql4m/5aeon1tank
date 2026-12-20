@@ -27,6 +27,13 @@
     font-size: clamp(1.6rem, 3.2vw, 2.3rem);
 }
 
+.home-section-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+}
+
 .home-section-link {
     font-size: 0.9rem;
     font-weight: 700;
