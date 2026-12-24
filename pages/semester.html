@@ -1,13 +1,19 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tủ sách học kỳ tại Tủ sách HCMUE.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Tủ sách học kỳ tại Tủ sách HCMUE." />
     <title>Tủ sách học kỳ | Tủ sách HCMUE</title>
-    <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-    <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/components.css">
+    <script>
+      try {
+        var t = localStorage.getItem("sketch_theme");
+        if (t === "dark")
+          document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
     <script src="../js/config.js" defer></script>
     <script src="../js/storage.js" defer></script>
     <script src="../js/validate.js" defer></script>
@@ -15,64 +21,104 @@
     <script src="../js/auth.js" defer></script>
     <script src="../js/cart.js" defer></script>
     <script src="../js/semester.js" defer></script>
-</head>
-<body data-page="semester">
+  </head>
+  <body data-page="semester">
     <header id="site-header"></header>
 
     <main class="shell page-section">
-        <nav class="breadcrumb" aria-label="Đường dẫn trang">
-            <a href="../index.html">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Tủ sách học kỳ</span>
-        </nav>
+      <nav class="breadcrumb" aria-label="Đường dẫn trang">
+        <a href="../index.html">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Tủ sách học kỳ</span>
+      </nav>
 
-        <div class="semester-title">
-            <img src="../assets/doodles/book-doodle.svg" alt="" width="84">
-            <div>
-                <h1 class="sketch-underline">Tủ sách học kỳ</h1>
-                <p>Chọn ngành và học kỳ hoặc tìm thẳng một học phần mẫu. Tích sách đã có để tính phần còn cần mua.</p>
+      <div class="semester-title">
+        <img src="../assets/doodles/book-doodle.svg" alt="" width="84" />
+        <div>
+          <h1 class="sketch-underline">Tủ sách học kỳ</h1>
+          <p>
+            Chọn ngành và học kỳ hoặc tìm thẳng một học phần mẫu. Tích sách đã
+            có để tính phần còn cần mua.
+          </p>
+        </div>
+      </div>
+
+      <div class="semester-filters">
+        <label class="field-label"
+          >Ngành
+          <select id="semester-major" class="field-select"></select>
+        </label>
+        <label class="field-label"
+          >Học kỳ
+          <select id="semester-term" class="field-select"></select>
+        </label>
+        <label class="field-label"
+          >Học phần mẫu
+          <select id="semester-course" class="field-select"></select>
+        </label>
+      </div>
+      <p class="semester-disclaimer">
+        Dữ liệu học phần mang tính tham khảo, cần nhóm tự xác nhận — không phải
+        giáo trình bắt buộc chính thức của trường
+      </p>
+
+      <div class="cart-layout">
+        <div id="semester-books"></div>
+        <aside class="summary-note" aria-labelledby="budget-heading">
+          <h2 id="budget-heading">Dự toán tiền sách</h2>
+          <div class="form-group">
+            <label class="field-label" for="semester-budget"
+              >Ngân sách (VNĐ)</label
+            >
+            <input
+              class="field-input"
+              id="semester-budget"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              placeholder="Không giới hạn"
+              aria-describedby="budget-error"
+            />
+            <p class="field-error" id="budget-error" role="alert"></p>
+          </div>
+          <div aria-live="polite" class="summary-lines">
+            <div class="summary-line">
+              <span>Tổng tiền cần mua</span
+              ><strong id="semester-total"></strong>
             </div>
-        </div>
-
-        <div class="semester-filters">
-            <label class="field-label">Ngành
-                <select id="semester-major" class="field-select"></select>
-            </label>
-            <label class="field-label">Học kỳ
-                <select id="semester-term" class="field-select"></select>
-            </label>
-            <label class="field-label">Học phần mẫu
-                <select id="semester-course" class="field-select"></select>
-            </label>
-        </div>
-        <p class="semester-disclaimer">Dữ liệu học phần mang tính tham khảo, cần nhóm tự xác nhận — không phải giáo trình bắt buộc chính thức của trường</p>
-
-        <div class="cart-layout">
-            <div id="semester-books"></div>
-            <aside class="summary-note" aria-labelledby="budget-heading">
-                <h2 id="budget-heading">Dự toán tiền sách</h2>
-                <div class="form-group">
-                    <label class="field-label" for="semester-budget">Ngân sách (VNĐ)</label>
-                    <input class="field-input" id="semester-budget" type="number" inputmode="numeric" min="0" step="1" placeholder="Không giới hạn" aria-describedby="budget-error">
-                    <p class="field-error" id="budget-error" role="alert"></p>
-                </div>
-                <div aria-live="polite" class="summary-lines">
-                    <div class="summary-line"><span>Tổng tiền cần mua</span><strong id="semester-total"></strong></div>
-                    <p id="budget-balance"></p>
-                </div>
-                <div id="budget-suggestion" class="budget-suggestion" hidden>
-                    <strong>Ưu tiên tạm bỏ sách tham khảo</strong>
-                    <p id="budget-preview"></p>
-                    <button id="apply-suggestion" class="btn btn-secondary btn-sm" type="button">Áp dụng gợi ý</button>
-                </div>
-                <small>Chưa gồm phí giao và mã ưu đãi. Chỉ tính sách còn hàng. Sách đã có trong giỏ được giữ nguyên số lượng.</small>
-                <button type="button" class="btn btn-accent btn-block" id="add-semester">Thêm vào giỏ</button>
-                <a class="btn btn-secondary btn-block" href="cart.html">Xem giỏ hàng →</a>
-                <p id="semester-message" role="status"></p>
-            </aside>
-        </div>
+            <p id="budget-balance"></p>
+          </div>
+          <div id="budget-suggestion" class="budget-suggestion" hidden>
+            <strong>Ưu tiên tạm bỏ sách tham khảo</strong>
+            <p id="budget-preview"></p>
+            <button
+              id="apply-suggestion"
+              class="btn btn-secondary btn-sm"
+              type="button"
+            >
+              Áp dụng gợi ý
+            </button>
+          </div>
+          <small
+            >Chưa gồm phí giao và mã ưu đãi. Chỉ tính sách còn hàng. Sách đã có
+            trong giỏ được giữ nguyên số lượng.</small
+          >
+          <button
+            type="button"
+            class="btn btn-accent btn-block"
+            id="add-semester"
+          >
+            Thêm vào giỏ
+          </button>
+          <a class="btn btn-secondary btn-block" href="cart.html"
+            >Xem giỏ hàng →</a
+          >
+          <p id="semester-message" role="status"></p>
+        </aside>
+      </div>
     </main>
 
     <footer id="site-footer"></footer>
-</body>
+  </body>
 </html>

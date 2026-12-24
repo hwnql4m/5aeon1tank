@@ -1,13 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Khám phá giáo trình, sách chuyên ngành và sổ tay phác thảo tại Cửa hàng Tủ sách HCMUE.">
+  <head>
+    <script>
+      try {
+        var t = localStorage.getItem("sketch_theme");
+        if (t === "dark")
+          document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    </script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Khám phá giáo trình, sách chuyên ngành và sổ tay phác thảo tại Cửa hàng Tủ sách HCMUE."
+    />
     <title>Cửa hàng | Tủ sách HCMUE</title>
-    <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/components.css">
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
     <script src="../js/config.js" defer></script>
     <script src="../js/storage.js" defer></script>
     <script src="../js/validate.js" defer></script>
@@ -15,82 +24,120 @@
     <script src="../js/auth.js" defer></script>
     <script src="../js/cart.js" defer></script>
     <script src="../js/products.js" defer></script>
-</head>
-<body data-page="shop">
+  </head>
+  <body data-page="shop">
     <header id="site-header"></header>
 
     <main class="page-section">
-        <div class="shell">
-            <nav class="breadcrumb" aria-label="Đường dẫn">
-                <a href="../index.html">Trang chủ</a>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page">Cửa hàng</span>
-            </nav>
+      <div class="shell">
+        <nav class="breadcrumb" aria-label="Đường dẫn">
+          <a href="../index.html">Trang chủ</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Cửa hàng</span>
+        </nav>
 
-            <section class="shop-hero" aria-labelledby="shop-title">
-                <div>
-                    <h1 id="shop-title">Cửa hàng <span class="sketch-underline">Tủ sách HCMUE</span></h1>
-                    <p>Tra cứu giáo trình giảng đường, tài liệu chuyên ngành và sổ tay sketchbook chọn lọc.</p>
-                </div>
-                <a class="btn btn-secondary btn-sm" href="../index.html">← Về trang chủ</a>
-            </section>
+        <section class="shop-hero" aria-labelledby="shop-title">
+          <div>
+            <h1 id="shop-title">
+              Cửa hàng <span class="sketch-underline">Tủ sách HCMUE</span>
+            </h1>
+            <p>
+              Tra cứu giáo trình giảng đường, tài liệu chuyên ngành và sổ tay
+              sketchbook chọn lọc.
+            </p>
+          </div>
+          <a class="btn btn-secondary btn-sm" href="../index.html"
+            >← Về trang chủ</a
+          >
+        </section>
 
-            <section class="shop-toolbar" aria-label="Tìm kiếm và bộ lọc sản phẩm">
-                <div class="shop-controls-row">
-                    <div class="form-group">
-                        <label class="field-label" for="shop-search">Tìm kiếm</label>
-                        <input class="field-input"
-                               id="shop-search"
-                               type="search"
-                               autocomplete="off"
-                               spellcheck="false"
-                               placeholder="Tìm tên sách, tác giả, mô tả...">
-                    </div>
-
-                    <div class="form-group">
-                        <label class="field-label" for="shop-price-filter">Khoảng giá</label>
-                        <select class="field-select" id="shop-price-filter">
-                            <option value="all">Tất cả mức giá</option>
-                            <option value="under-60">Dưới 60.000₫</option>
-                            <option value="60-100">60.000₫ – 100.000₫</option>
-                            <option value="over-100">Trên 100.000₫</option>
-                        </select>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="field-label" for="shop-sort">Sắp xếp</label>
-                        <select class="field-select" id="shop-sort">
-                            <option value="newest">Mới nhất</option>
-                            <option value="price-asc">Giá tăng dần</option>
-                            <option value="price-desc">Giá giảm dần</option>
-                            <option value="name-asc">Tên A → Z</option>
-                        </select>
-                    </div>
-
-                    <button type="button" class="btn btn-secondary" id="shop-reset-filters">Xóa bộ lọc</button>
-                </div>
-
-                <div class="category-pills" id="shop-category-pills" role="group" aria-label="Lọc theo danh mục"></div>
-            </section>
-
-            <div class="shop-meta-bar">
-                <p id="shop-result-count" role="status" aria-live="polite">Hiển thị 0 / 0 sản phẩm</p>
-                <p id="shop-page-status"></p>
+        <section class="shop-toolbar" aria-label="Tìm kiếm và bộ lọc sản phẩm">
+          <div class="shop-controls-row">
+            <div class="form-group">
+              <label class="field-label" for="shop-search">Tìm kiếm</label>
+              <input
+                class="field-input"
+                id="shop-search"
+                type="search"
+                autocomplete="off"
+                spellcheck="false"
+                placeholder="Tìm tên sách, tác giả, mô tả..."
+              />
             </div>
 
-            <div class="shop-grid" id="shop-grid"></div>
-
-            <div class="empty-sketch-box" id="shop-empty" hidden>
-                <img src="../assets/doodles/book-doodle.svg" alt="" aria-hidden="true">
-                <h2>Không tìm thấy sản phẩm phù hợp</h2>
-                <p>Thử đổi từ khóa tìm kiếm, chọn danh mục khác hoặc đặt lại bộ lọc để xem toàn bộ tủ sách.</p>
-                <button type="button" class="btn btn-accent" id="shop-empty-reset">Xóa bộ lọc</button>
+            <div class="form-group">
+              <label class="field-label" for="shop-price-filter"
+                >Khoảng giá</label
+              >
+              <select class="field-select" id="shop-price-filter">
+                <option value="all">Tất cả mức giá</option>
+                <option value="under-60">Dưới 60.000₫</option>
+                <option value="60-100">60.000₫ – 100.000₫</option>
+                <option value="over-100">Trên 100.000₫</option>
+              </select>
             </div>
 
-            <nav class="pagination" id="shop-pagination" aria-label="Phân trang sản phẩm" hidden></nav>
+            <div class="form-group">
+              <label class="field-label" for="shop-sort">Sắp xếp</label>
+              <select class="field-select" id="shop-sort">
+                <option value="newest">Mới nhất</option>
+                <option value="price-asc">Giá tăng dần</option>
+                <option value="price-desc">Giá giảm dần</option>
+                <option value="name-asc">Tên A → Z</option>
+              </select>
+            </div>
+
+            <button
+              type="button"
+              class="btn btn-secondary"
+              id="shop-reset-filters"
+            >
+              Xóa bộ lọc
+            </button>
+          </div>
+
+          <div
+            class="category-pills"
+            id="shop-category-pills"
+            role="group"
+            aria-label="Lọc theo danh mục"
+          ></div>
+        </section>
+
+        <div class="shop-meta-bar">
+          <p id="shop-result-count" role="status" aria-live="polite">
+            Hiển thị 0 / 0 sản phẩm
+          </p>
+          <p id="shop-page-status"></p>
         </div>
+
+        <div class="shop-grid" id="shop-grid"></div>
+
+        <div class="empty-sketch-box" id="shop-empty" hidden>
+          <img
+            src="../assets/doodles/book-doodle.svg"
+            alt=""
+            aria-hidden="true"
+          />
+          <h2>Không tìm thấy sản phẩm phù hợp</h2>
+          <p>
+            Thử đổi từ khóa tìm kiếm, chọn danh mục khác hoặc đặt lại bộ lọc để
+            xem toàn bộ tủ sách.
+          </p>
+          <button type="button" class="btn btn-accent" id="shop-empty-reset">
+            Xóa bộ lọc
+          </button>
+        </div>
+
+        <nav
+          class="pagination"
+          id="shop-pagination"
+          aria-label="Phân trang sản phẩm"
+          hidden
+        ></nav>
+      </div>
     </main>
 
     <footer id="site-footer"></footer>
-</body>
+  </body>
 </html>

@@ -1,33 +1,42 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Xem và chỉnh sửa giỏ hàng, áp dụng mã giảm giá trước khi thanh toán tại Tủ sách HCMUE.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Xem và chỉnh sửa giỏ hàng, áp dụng mã giảm giá trước khi thanh toán tại Tủ sách HCMUE."
+    />
     <title>Giỏ hàng | Tủ sách HCMUE</title>
-    <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-    <link rel="stylesheet" href="../css/base.css">
-    <link rel="stylesheet" href="../css/components.css">
+    <script>
+      try {
+        var t = localStorage.getItem("sketch_theme");
+        if (t === "dark")
+          document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="../css/base.css" />
+    <link rel="stylesheet" href="../css/components.css" />
     <script src="../js/config.js" defer></script>
     <script src="../js/storage.js" defer></script>
     <script src="../js/validate.js" defer></script>
     <script src="../js/ui.js" defer></script>
     <script src="../js/auth.js" defer></script>
     <script src="../js/cart.js" defer></script>
-</head>
-<body data-page="cart">
+  </head>
+  <body data-page="cart">
     <header id="site-header"></header>
 
     <main class="shell page-section">
-        <nav class="breadcrumb" aria-label="Đường dẫn trang">
-            <a href="../index.html">Trang chủ</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">Giỏ hàng</span>
-        </nav>
+      <nav class="breadcrumb" aria-label="Đường dẫn trang">
+        <a href="../index.html">Trang chủ</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Giỏ hàng</span>
+      </nav>
 
-        <div id="cart-app"></div>
+      <div id="cart-app"></div>
     </main>
 
     <footer id="site-footer"></footer>
-</body>
+  </body>
 </html>

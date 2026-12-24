@@ -1,15 +1,23 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tủ sách HCMUE – Khám phá giáo trình đại học bán chạy nhất và danh sách học liệu, sổ tay phác thảo giảng đường.">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Tủ sách HCMUE – Khám phá giáo trình đại học bán chạy nhất và danh sách học liệu, sổ tay phác thảo giảng đường."
+    />
     <title>Trang chủ | Tủ sách HCMUE</title>
-    <!-- Giữ theme sáng/tối trước khi nạp CSS -->
-    <script>try{var t=localStorage.getItem('sketch_theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/components.css">
-    <link rel="stylesheet" href="css/home.css">
+    <script>
+      try {
+        var t = localStorage.getItem("sketch_theme");
+        if (t === "dark")
+          document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    </script>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <link rel="stylesheet" href="css/home.css" />
     <script src="js/config.js" defer></script>
     <script src="js/storage.js" defer></script>
     <script src="js/validate.js" defer></script>
@@ -17,85 +25,122 @@
     <script src="js/auth.js" defer></script>
     <script src="js/cart.js" defer></script>
     <script src="js/home.js" defer></script>
-</head>
-<body data-page="home">
+  </head>
+  <body data-page="home">
     <header id="site-header"></header>
 
     <main>
-        <!-- Bán chạy nhất (carousel ngang) -->
-        <section class="bestsellers-section shell" aria-labelledby="bestsellers-heading">
-            <div class="bestsellers-head">
-                <div>
-                    <p class="home-eyebrow">Được sinh viên lựa chọn nhiều nhất</p>
-                    <h1 id="bestsellers-heading" class="sketch-underline">Bán chạy nhất</h1>
-                </div>
-                <div class="home-section-actions">
-                    <a class="btn btn-secondary btn-sm" id="btn-presentation" href="pages/thuyet-trinh.html">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="2" y="3" width="20" height="15" rx="2"/>
-                            <path d="M12 18v4m-4 0h8M10 7l5 3.5-5 3.5z"/>
-                        </svg>
-                        Thuyết trình
-                    </a>
-                    <a class="home-section-link" href="pages/shop.html">Xem tất cả →</a>
-                </div>
-            </div>
+      <section
+        class="bestsellers-section shell"
+        aria-labelledby="bestsellers-heading"
+      >
+        <div class="bestsellers-head">
+          <div>
+            <p class="home-eyebrow">Được sinh viên lựa chọn nhiều nhất</p>
+            <h1 id="bestsellers-heading" class="sketch-underline">
+              Bán chạy nhất
+            </h1>
+          </div>
+          <a class="home-section-link" href="pages/shop.html">Xem tất cả →</a>
+        </div>
 
-            <div class="bestsellers-carousel"
-                 id="bestsellers-carousel"
-                 role="region"
-                 aria-roledescription="carousel"
-                 aria-label="Sản phẩm bán chạy nhất">
-                <button type="button"
-                        class="carousel-arrow carousel-arrow--prev"
-                        id="btn-bestsellers-prev"
-                        aria-label="Xem sản phẩm bán chạy trước"
-                        aria-disabled="true"
-                        disabled>
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m15 18-6-6 6-6"/>
-                    </svg>
-                </button>
+        <div
+          class="bestsellers-carousel"
+          id="bestsellers-carousel"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label="Sản phẩm bán chạy nhất"
+        >
+          <button
+            type="button"
+            class="carousel-arrow carousel-arrow--prev"
+            id="btn-bestsellers-prev"
+            aria-label="Xem sản phẩm bán chạy trước"
+            aria-disabled="true"
+            disabled
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
 
-                <div class="bestsellers-track"
-                     id="bestsellers-track"
-                     tabindex="0"
-                     aria-label="Danh sách trượt ngang sản phẩm bán chạy"></div>
+          <div
+            class="bestsellers-track"
+            id="bestsellers-track"
+            tabindex="0"
+            aria-label="Danh sách trượt ngang sản phẩm bán chạy"
+          ></div>
 
-                <button type="button"
-                        class="carousel-arrow carousel-arrow--next"
-                        id="btn-bestsellers-next"
-                        aria-label="Xem sản phẩm bán chạy tiếp theo">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m9 18 6-6-6-6"/>
-                    </svg>
-                </button>
-            </div>
-        </section>
+          <button
+            type="button"
+            class="carousel-arrow carousel-arrow--next"
+            id="btn-bestsellers-next"
+            aria-label="Xem sản phẩm bán chạy tiếp theo"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.4"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </section>
 
-        <!-- Danh sách cửa hàng + nút Xem thêm -->
-        <section class="home-shop-section shell" aria-labelledby="home-shop-heading">
-            <div class="home-shop-head">
-                <div>
-                    <p class="home-eyebrow">Tủ sách giảng đường • Đầy đủ chuyên ngành</p>
-                    <h2 id="home-shop-heading" class="sketch-underline">Danh sách cửa hàng</h2>
-                </div>
-                <p class="home-shop-count" id="home-shop-count" role="status" aria-live="polite"></p>
-            </div>
+      <section
+        class="home-shop-section shell"
+        aria-labelledby="home-shop-heading"
+      >
+        <div class="home-shop-head">
+          <div>
+            <p class="home-eyebrow">
+              Tủ sách giảng đường • Đầy đủ chuyên ngành
+            </p>
+            <h2 id="home-shop-heading" class="sketch-underline">
+              Danh sách cửa hàng
+            </h2>
+          </div>
+          <p
+            class="home-shop-count"
+            id="home-shop-count"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </div>
 
-            <div class="category-pills home-shop-pills"
-                 id="home-shop-category-pills"
-                 role="group"
-                 aria-label="Lọc nhanh theo danh mục"></div>
+        <div
+          class="category-pills home-shop-pills"
+          id="home-shop-category-pills"
+          role="group"
+          aria-label="Lọc nhanh theo danh mục"
+        ></div>
 
-            <div class="shop-grid home-shop-grid" id="home-shop-grid"></div>
+        <div class="shop-grid home-shop-grid" id="home-shop-grid"></div>
 
-            <div class="home-shop-foot">
-                <a class="btn btn-accent home-see-more-btn" id="btn-home-see-more" href="pages/shop.html">Xem thêm →</a>
-            </div>
-        </section>
+        <div class="home-shop-foot">
+          <a
+            class="btn btn-accent home-see-more-btn"
+            id="btn-home-see-more"
+            href="pages/shop.html"
+            >Xem thêm →</a
+          >
+        </div>
+      </section>
     </main>
 
     <footer id="site-footer"></footer>
-</body>
+  </body>
 </html>
